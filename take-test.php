@@ -42,11 +42,6 @@ $questionsStmt = $pdo->prepare("
 $questionsStmt->execute([$testId]);
 $questions = $questionsStmt->fetchAll();
 
-// If no questions found in database, generate sample questions
-if (count($questions) === 0) {
-    $questions = generateSampleQuestions($test);
-}
-
 // Generate consistent IDs for all questions (using index-based IDs for JavaScript navigation)
 foreach ($questions as $index => $q) {
     // Use index-based IDs for consistent JavaScript navigation
@@ -58,297 +53,23 @@ foreach ($questions as $index => $q) {
 
 $pageTitle = 'Take Test: ' . $test['title'];
 
-/**
- * Generate sample questions based on test category
- * This is used when no questions exist in the database
- */
-function generateSampleQuestions($test) {
-    $questionsCount = $test['questions_count'];
-    $category = strtolower($test['category']);
-    $questions = [];
-    
-    // Sample questions by category
-    $sampleQuestions = getSampleQuestionsByCategory($category);
-    
-    for ($i = 0; $i < $questionsCount; $i++) {
-        // Cycle through sample questions if we need more
-        $sampleIndex = $i % count($sampleQuestions);
-        $sample = $sampleQuestions[$sampleIndex];
-        
-        $questions[] = [
-            'id' => null,
-            'question_text' => "Q" . ($i + 1) . ": " . $sample['question'],
-            'option_a' => $sample['options'][0],
-            'option_b' => $sample['options'][1],
-            'option_c' => $sample['options'][2],
-            'option_d' => $sample['options'][3],
-            'correct_option' => $sample['correct'],
-            'marks' => 1,
-            'negative_marks' => 0
-        ];
-    }
-    
-    return $questions;
+// If no questions found in database, show error and exit
+if (count($questions) === 0) {
+    require_once 'includes/header.php';
+    ?>
+    <div class="container py-5">
+        <div class="text-center py-5">
+            <i class="bi bi-exclamation-triangle display-1 text-warning"></i>
+            <h2 class="mt-3">No Questions Available</h2>
+            <p class="text-muted">This test currently has no questions. Please check back later or contact the administrator.</p>
+            <a href="tests.php" class="btn btn-primary">Browse All Tests</a>
+        </div>
+    </div>
+    <?php
+    require_once 'includes/footer.php';
+    exit;
 }
 
-/**
- * Get sample questions based on category
- */
-function getSampleQuestionsByCategory($category) {
-    $questionBanks = [
-        'programming' => [
-            [
-                'question' => 'What is the correct way to declare a variable in JavaScript?',
-                'options' => ['var myVariable;', 'variable myVariable;', 'v myVariable;', 'declare myVariable;'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'Which of the following is NOT a data type in Python?',
-                'options' => ['int', 'string', 'decimal', 'float'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What does HTML stand for?',
-                'options' => ['Hyper Text Markup Language', 'High Tech Modern Language', 'Hyper Transfer Markup Language', 'Home Tool Markup Language'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'Which keyword is used to define a function in JavaScript?',
-                'options' => ['func', 'function', 'def', 'funct'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is the correct file extension for Python files?',
-                'options' => ['.python', '.pt', '.py', '.pn'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'Which operator is used for strict equality comparison in JavaScript?',
-                'options' => ['==', '===', '=', '!=='],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is the purpose of CSS in web development?',
-                'options' => ['To create database structures', 'To style and layout web pages', 'To handle server-side logic', 'To manage version control'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'Which of the following is a JavaScript framework?',
-                'options' => ['Django', 'Laravel', 'React', 'Flask'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What does SQL stand for?',
-                'options' => ['Structured Query Language', 'Simple Question Language', 'System Query Logic', 'Standard Queue Language'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'Which method is used to add an element to the end of an array in JavaScript?',
-                'options' => ['push()', 'append()', 'add()', 'insert()'],
-                'correct' => 'A'
-            ]
-        ],
-        'database' => [
-            [
-                'question' => 'Which SQL statement is used to retrieve data from a database?',
-                'options' => ['GET', 'SELECT', 'RETRIEVE', 'FETCH'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What does ACID stand for in database transactions?',
-                'options' => ['Atomicity, Consistency, Isolation, Durability', 'Access, Control, Information, Data', 'Algorithm, Computation, Interface, Database', 'Application, Code, Integration, Deployment'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'Which type of join returns all records from both tables?',
-                'options' => ['INNER JOIN', 'LEFT JOIN', 'FULL OUTER JOIN', 'RIGHT JOIN'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What is a primary key in a database?',
-                'options' => ['A foreign key reference', 'A unique identifier for each record', 'A password for database access', 'The first column in any table'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'Which SQL clause is used to filter records?',
-                'options' => ['ORDER BY', 'GROUP BY', 'WHERE', 'HAVING'],
-                'correct' => 'C'
-            ]
-        ],
-        'web development' => [
-            [
-                'question' => 'What does CSS stand for?',
-                'options' => ['Computer Style Sheets', 'Cascading Style Sheets', 'Creative Style Sheets', 'Colorful Style Sheets'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'Which HTML tag is used to define an internal style sheet?',
-                'options' => ['<css>', '<script>', '<style>', '<link>'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What is the correct HTML element for inserting a line break?',
-                'options' => ['<break>', '<lb>', '<br>', '<newline>'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'Which property is used to change the background color in CSS?',
-                'options' => ['color', 'bgcolor', 'background-color', 'background'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What does responsive web design mean?',
-                'options' => ['Fast loading websites', 'Websites that adapt to different screen sizes', 'Websites with animations', 'Websites with databases'],
-                'correct' => 'B'
-            ]
-        ],
-        'computer science' => [
-            [
-                'question' => 'What is the time complexity of binary search?',
-                'options' => ['O(n)', 'O(log n)', 'O(n log n)', 'O(n²)'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'Which data structure uses LIFO (Last In First Out) principle?',
-                'options' => ['Queue', 'Stack', 'Tree', 'Graph'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is the worst-case time complexity of quicksort?',
-                'options' => ['O(n)', 'O(log n)', 'O(n log n)', 'O(n²)'],
-                'correct' => 'D'
-            ],
-            [
-                'question' => 'Which of the following is NOT a sorting algorithm?',
-                'options' => ['Merge Sort', 'Bubble Sort', 'Binary Search', 'Quick Sort'],
-                'correct' => 'C'
-            ],
-            [
-                'question' => 'What is a linked list?',
-                'options' => ['A type of array', 'A linear data structure with nodes', 'A sorting algorithm', 'A database table'],
-                'correct' => 'B'
-            ]
-        ],
-        'cloud computing' => [
-            [
-                'question' => 'What does AWS stand for?',
-                'options' => ['Amazon Web Services', 'American Web Systems', 'Automated Web Services', 'Advanced Web Solutions'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'Which of the following is NOT a cloud service model?',
-                'options' => ['IaaS', 'PaaS', 'SaaS', 'DaaS'],
-                'correct' => 'D'
-            ],
-            [
-                'question' => 'What is serverless computing?',
-                'options' => ['Computing without any servers', 'Running code without managing servers', 'Using only physical servers', 'Computing in space'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'Which AWS service is used for object storage?',
-                'options' => ['EC2', 'S3', 'Lambda', 'RDS'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is the main benefit of cloud computing?',
-                'options' => ['Higher costs', 'Scalability and flexibility', 'Slower performance', 'Limited access'],
-                'correct' => 'B'
-            ]
-        ],
-        'security' => [
-            [
-                'question' => 'What does HTTPS stand for?',
-                'options' => ['HyperText Transfer Protocol Secure', 'High Transfer Protocol Secure', 'HyperText Transmission Protocol Secure', 'Home Transfer Protocol Secure'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'What is a firewall?',
-                'options' => ['A physical wall for servers', 'A network security system', 'A type of virus', 'A programming language'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is two-factor authentication?',
-                'options' => ['Two passwords', 'Two different authentication methods', 'Two user accounts', 'Two security questions'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is phishing?',
-                'options' => ['A type of fish', 'A cyber attack using deceptive emails', 'A security protocol', 'A programming technique'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What does VPN stand for?',
-                'options' => ['Virtual Private Network', 'Very Private Network', 'Verified Public Network', 'Virtual Public Network'],
-                'correct' => 'A'
-            ]
-        ],
-        'data science' => [
-            [
-                'question' => 'What is machine learning?',
-                'options' => ['Teaching machines to code', 'Algorithms that learn from data', 'Robot programming', 'Hardware development'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is a neural network?',
-                'options' => ['A computer network', 'A type of algorithm inspired by the human brain', 'A database structure', 'A programming language'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is supervised learning?',
-                'options' => ['Learning with a teacher', 'Learning from labeled data', 'Learning without guidance', 'Learning from mistakes'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What does NLP stand for in AI?',
-                'options' => ['Neural Language Processing', 'Natural Language Processing', 'Network Language Protocol', 'New Learning Paradigm'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is a decision tree?',
-                'options' => ['A type of plant', 'A flowchart-like structure for decisions', 'A database index', 'A sorting algorithm'],
-                'correct' => 'B'
-            ]
-        ],
-        'devops' => [
-            [
-                'question' => 'What does CI/CD stand for?',
-                'options' => ['Continuous Integration/Continuous Deployment', 'Computer Integration/Computer Deployment', 'Code Integration/Code Deployment', 'Central Integration/Central Deployment'],
-                'correct' => 'A'
-            ],
-            [
-                'question' => 'What is Docker?',
-                'options' => ['A programming language', 'A containerization platform', 'A database', 'A web framework'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is Kubernetes used for?',
-                'options' => ['Database management', 'Container orchestration', 'Code editing', 'Network monitoring'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is Infrastructure as Code (IaC)?',
-                'options' => ['Writing code for applications', 'Managing infrastructure through code', 'Coding best practices', 'Hardware programming'],
-                'correct' => 'B'
-            ],
-            [
-                'question' => 'What is Git?',
-                'options' => ['A programming language', 'A version control system', 'A database', 'A web server'],
-                'correct' => 'B'
-            ]
-        ]
-    ];
-    
-    // Return matching category or default to programming
-    foreach ($questionBanks as $key => $questions) {
-        if (strpos($category, $key) !== false) {
-            return $questions;
-        }
-    }
-    
-    // Default to programming questions
-    return $questionBanks['programming'];
-}
 require_once 'includes/header.php';
 ?>
 
@@ -619,7 +340,7 @@ require_once 'includes/header.php';
                         <h6 class="fw-bold mb-2">Legend:</h6>
                         <div class="d-flex flex-column gap-2">
                             <div class="d-flex align-items-center">
-                                <span class="palette-btn current me-2" style="width: 24px; height: 24px; cursor: default;"></span>
+                                <span class="palette-btn me-2" style="width: 24px; height: 24px; cursor: default; border-color: #0d6efd; background-color: #0d6efd; color: white;"></span>
                                 <small>Current Question</small>
                             </div>
                             <div class="d-flex align-items-center">

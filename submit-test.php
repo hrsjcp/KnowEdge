@@ -45,8 +45,13 @@ $questionsStmt = $pdo->prepare("
 $questionsStmt->execute([$testId]);
 $questions = $questionsStmt->fetchAll();
 
-// If no questions in database, use sample questions count
-$totalQuestions = count($questions) > 0 ? count($questions) : $test['questions_count'];
+// If no questions in database, return error
+if (count($questions) === 0) {
+    echo json_encode(['success' => false, 'error' => 'No questions available for this test']);
+    exit;
+}
+
+$totalQuestions = count($questions);
 $correctAnswers = 0;
 $incorrectAnswers = 0;
 $unanswered = 0;
@@ -82,33 +87,6 @@ foreach ($questionByDisplayId as $displayId => $question) {
         }
     } else {
         $unanswered++;
-    }
-}
-
-// If no questions in database, calculate based on sample questions
-if (count($questions) === 0) {
-    // For sample questions, we need to match against the generated sample questions
-    // The frontend generates sample questions in the same order as our sample bank
-    $sampleQuestions = getSampleQuestionsForScoring($test);
-    $totalMarks = $totalQuestions;
-    
-    foreach ($sampleQuestions as $index => $sample) {
-        $displayId = $index + 1;
-        $correctOption = $sample['correct'];
-        $marks = 1; // Default 1 mark for sample questions
-        $negativeMarks = 0;
-        
-        if (isset($answers[$displayId])) {
-            if ($answers[$displayId] === $correctOption) {
-                $correctAnswers++;
-                $obtainedMarks += $marks;
-            } else {
-                $incorrectAnswers++;
-                $obtainedMarks -= $negativeMarks;
-            }
-        } else {
-            $unanswered++;
-        }
     }
 }
 
@@ -183,103 +161,4 @@ try {
         $pdo->rollBack();
     }
     echo json_encode(['success' => false, 'error' => 'Failed to save test results: ' . $e->getMessage()]);
-}
-
-/**
- * Get sample questions for scoring when no database questions exist
- * This must match the same sample questions generated in take-test.php
- */
-function getSampleQuestionsForScoring($test) {
-    $questionsCount = $test['questions_count'];
-    $category = strtolower($test['category']);
-    $questions = [];
-    
-    $questionBanks = [
-        'programming' => [
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'A']
-        ],
-        'database' => [
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'C']
-        ],
-        'web development' => [
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'B']
-        ],
-        'computer science' => [
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'D'],
-            ['question' => '', 'options' => [], 'correct' => 'C'],
-            ['question' => '', 'options' => [], 'correct' => 'B']
-        ],
-        'cloud computing' => [
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'D'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B']
-        ],
-        'security' => [
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'A']
-        ],
-        'data science' => [
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B']
-        ],
-        'devops' => [
-            ['question' => '', 'options' => [], 'correct' => 'A'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B'],
-            ['question' => '', 'options' => [], 'correct' => 'B']
-        ]
-    ];
-    
-    // Get the sample questions for this category
-    $categoryQuestions = [];
-    foreach ($questionBanks as $key => $qs) {
-        if (strpos($category, $key) !== false) {
-            $categoryQuestions = $qs;
-            break;
-        }
-    }
-    
-    // Default to programming if no match
-    if (empty($categoryQuestions)) {
-        $categoryQuestions = $questionBanks['programming'];
-    }
-    
-    // Generate the correct answers in order (cycling through sample questions)
-    $sampleQuestions = [];
-    for ($i = 0; $i < $questionsCount; $i++) {
-        $sampleIndex = $i % count($categoryQuestions);
-        $sampleQuestions[] = [
-            'correct' => $categoryQuestions[$sampleIndex]['correct']
-        ];
-    }
-    
-    return $sampleQuestions;
 }
