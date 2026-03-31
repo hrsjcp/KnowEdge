@@ -40,7 +40,7 @@ $stats = $statsStmt->fetch();
     <div class="container">
         <div class="row align-items-center py-5">
             <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Test Your Knowledge with <span class="text-primary">KnowEdge</span></h1>
+                <h1 class="display-4 fw-bold mb-4"><span class="text-secondary">Test Your Knowledge with</span> <span class="text-primary">KnowEdge</span></h1>
                 <p class="lead text-muted mb-4">
                     Discover a wide range of tests across various categories. Assess your skills, 
                     track your progress, and enhance your knowledge with our comprehensive testing platform.
