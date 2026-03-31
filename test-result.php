@@ -189,7 +189,7 @@ require_once 'includes/header.php';
                 <div class="stat-card">
                     <div class="stat-value text-success">
                         <i class="bi bi-check-circle me-1"></i>
-                        <?php echo isset($attempt['correct_answers']) ? $attempt['correct_answers'] : rand(10, 18); ?>
+                        <?php echo isset($attempt['correct_answers']) ? $attempt['correct_answers'] : 0; ?>
                     </div>
                     <div class="stat-label">Correct Answers</div>
                 </div>
@@ -198,7 +198,7 @@ require_once 'includes/header.php';
                 <div class="stat-card">
                     <div class="stat-value text-danger">
                         <i class="bi bi-x-circle me-1"></i>
-                        <?php echo $attempt['questions_count'] - (isset($attempt['correct_answers']) ? $attempt['correct_answers'] : rand(10, 18)); ?>
+                        <?php echo isset($attempt['incorrect_answers']) ? $attempt['incorrect_answers'] : 0; ?>
                     </div>
                     <div class="stat-label">Incorrect</div>
                 </div>
@@ -213,10 +213,10 @@ require_once 'includes/header.php';
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-card">
-                    <div class="stat-value text-primary">
-                        <?php echo $attempt['passing_score']; ?>%
+                    <div class="stat-value text-info">
+                        <?php echo isset($attempt['unanswered']) ? $attempt['unanswered'] : 0; ?>
                     </div>
-                    <div class="stat-label">Passing Score</div>
+                    <div class="stat-label">Unanswered</div>
                 </div>
             </div>
         </div>

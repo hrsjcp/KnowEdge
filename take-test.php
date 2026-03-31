@@ -47,11 +47,10 @@ if (count($questions) === 0) {
     $questions = generateSampleQuestions($test);
 }
 
-// Generate unique IDs for sample questions (they don't have real IDs)
+// Generate consistent IDs for all questions (using index-based IDs for JavaScript navigation)
 foreach ($questions as $index => $q) {
-    if (!isset($q['id']) || $q['id'] === null) {
-        $questions[$index]['id'] = 'sample_' . ($index + 1);
-    }
+    // Use index-based IDs for consistent JavaScript navigation
+    $questions[$index]['display_id'] = $index + 1;
     if (!isset($q['marks'])) {
         $questions[$index]['marks'] = 1;
     }
@@ -532,8 +531,9 @@ require_once 'includes/header.php';
             <div id="questionsContainer">
                 <?php foreach ($questions as $index => $question): ?>
                 <div class="card question-card mb-4 <?php echo $index === 0 ? 'active' : ''; ?>" 
-                     id="question-<?php echo $question['id']; ?>" 
-                     data-index="<?php echo $index; ?>">
+                     id="question-<?php echo $question['display_id']; ?>" 
+                     data-index="<?php echo $index; ?>"
+                     data-question-id="<?php echo $question['id']; ?>">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <span class="question-number">
@@ -557,10 +557,10 @@ require_once 'includes/header.php';
                             foreach ($options as $letter => $optionText): 
                             ?>
                             <label class="option-label d-flex align-items-center p-3 mb-2 border" 
-                                   data-question="<?php echo $question['id']; ?>" 
+                                   data-question="<?php echo $question['display_id']; ?>" 
                                    data-option="<?php echo $letter; ?>">
                                 <input type="radio" 
-                                       name="question_<?php echo $question['id']; ?>" 
+                                       name="question_<?php echo $question['display_id']; ?>" 
                                        value="<?php echo $letter; ?>" 
                                        class="option-input">
                                 <span class="option-letter"><?php echo $letter; ?></span>
@@ -676,7 +676,7 @@ require_once 'includes/header.php';
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Test</button>
-                <button type="button" class="btn btn-success" onclick="submitTest()">
+                <button type="button" class="btn btn-success" onclick="handleTestSubmission()">
                     <i class="bi bi-check-circle me-2"></i>Yes, Submit
                 </button>
             </div>
@@ -710,6 +710,7 @@ const durationMinutes = <?php echo $test['duration_minutes']; ?>;
 let timeRemaining = durationMinutes * 60; // in seconds
 let currentQuestionIndex = 0;
 let answers = {};
+let questionStatus = {}; // Track question status: 'answered', 'unanswered', or null (not visited)
 let timerInterval;
 
 // Initialize
@@ -756,24 +757,31 @@ function timeUp() {
     modal.show();
     
     setTimeout(function() {
-        submitTest();
+        handleTestSubmission();
     }, 2000);
 }
 
 // Question Navigation
 function showQuestion(index) {
-    // Hide all question cards
+    // When leaving current question, mark its status (skip if staying on same question)
+    if (index !== currentQuestionIndex) {
+        markQuestionStatusOnLeave(currentQuestionIndex);
+    }
+    
+    // Hide all question cards and remove active class
     document.querySelectorAll('.question-card').forEach(card => {
         card.style.display = 'none';
+        card.classList.remove('active');
     });
     
-    // Show current question
+    // Show current question with active class (blue border)
     const currentCard = document.getElementById('question-' + (index + 1));
     if (currentCard) {
         currentCard.style.display = 'block';
+        currentCard.classList.add('active');
     }
     
-    // Update palette
+    // Update palette - current question gets 'current' class
     document.querySelectorAll('.palette-btn').forEach(btn => {
         btn.classList.remove('current');
     });
@@ -800,6 +808,35 @@ function showQuestion(index) {
     currentQuestionIndex = index;
 }
 
+// Mark question status when user leaves it (navigates away)
+function markQuestionStatusOnLeave(index) {
+    const questionId = (index + 1).toString();
+    const card = document.querySelector(`.question-card[data-index="${index}"]`);
+    const btn = document.querySelector(`.palette-btn[data-index="${index}"]`);
+    
+    if (!card || !btn) return;
+    
+    // Remove active class since we're leaving
+    card.classList.remove('active');
+    
+    // Check if question was answered
+    if (answers[questionId]) {
+        // Answered - mark green
+        questionStatus[index] = 'answered';
+        card.classList.remove('unanswered');
+        card.classList.add('answered');
+        btn.classList.remove('unanswered');
+        btn.classList.add('answered');
+    } else {
+        // Not answered - mark red (visited but skipped)
+        questionStatus[index] = 'unanswered';
+        card.classList.remove('answered');
+        card.classList.add('unanswered');
+        btn.classList.remove('answered');
+        btn.classList.add('unanswered');
+    }
+}
+
 function navigateQuestion(direction) {
     const newIndex = currentQuestionIndex + direction;
     if (newIndex >= 0 && newIndex < totalQuestions) {
@@ -824,9 +861,7 @@ function setupOptionListeners() {
             answers[questionId] = option;
             
             // Update UI
-            const questionIndex = this.closest('.question-card').dataset.index;
             updateOptionUI(questionId);
-            updatePaletteStatus(parseInt(questionIndex));
             updateProgress();
         });
     });
@@ -846,34 +881,42 @@ function updateOptionUI(questionId) {
         }
     }
     
-    // Mark question card as answered
+    // Update card and palette for this question
     const card = document.querySelector(`#question-${questionId}`);
     if (card) {
+        const index = parseInt(card.dataset.index);
+        
+        // If this is the current question, just update the answered status
+        // The active (blue) border should remain
         if (answers[questionId]) {
             card.classList.add('answered');
             card.classList.remove('unanswered');
-        } else {
-            card.classList.remove('answered');
-            card.classList.add('unanswered');
+            questionStatus[index] = 'answered';
         }
     }
+    
+    // Update palette button
+    updatePaletteButton(questionId);
 }
 
-function updatePaletteStatus(index) {
+function updatePaletteButton(questionId) {
+    const card = document.querySelector(`#question-${questionId}`);
+    if (!card) return;
+    
+    const index = parseInt(card.dataset.index);
     const btn = document.querySelector(`.palette-btn[data-index="${index}"]`);
     if (!btn) return;
     
-    const card = document.querySelector(`.question-card[data-index="${index}"]`);
-    if (!card) return;
-    
-    const questionId = card.id.replace('question-', '');
-    
+    // Don't change 'current' class - that's handled by showQuestion
     btn.classList.remove('answered', 'unanswered');
+    
     if (answers[questionId]) {
         btn.classList.add('answered');
-    } else {
+    } else if (questionStatus[index] === 'unanswered') {
+        // Only show red if user has left this question without answering
         btn.classList.add('unanswered');
     }
+    // If not answered and not yet left (status is not 'unanswered'), keep default style
 }
 
 // Progress
@@ -901,7 +944,7 @@ function confirmSubmit() {
     modal.show();
 }
 
-function submitTest() {
+function handleTestSubmission() {
     // Close any open modals
     const submitModal = bootstrap.Modal.getInstance(document.getElementById('submitModal'));
     if (submitModal) submitModal.hide();
@@ -942,9 +985,34 @@ function submitTest() {
     });
 }
 
+// Save progress to database periodically (every 30 seconds)
+function saveProgress() {
+    if (Object.keys(answers).length === 0) return;
+    
+    const timeElapsed = durationMinutes * 60 - timeRemaining;
+    
+    fetch('save-progress.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            testId: testId,
+            answers: answers,
+            currentQuestion: currentQuestionIndex + 1,
+            timeElapsed: timeElapsed
+        })
+    }).catch(error => console.log('Progress save failed:', error));
+}
+
+// Auto-save progress every 30 seconds
+setInterval(saveProgress, 30000);
+
 // Warn before leaving page
 window.addEventListener('beforeunload', function(e) {
     if (Object.keys(answers).length > 0) {
+        // Save progress before leaving
+        saveProgress();
         e.preventDefault();
         e.returnValue = 'You have unsaved answers. Are you sure you want to leave?';
         return e.returnValue;
