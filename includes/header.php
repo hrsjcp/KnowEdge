@@ -1,3 +1,7 @@
+<?php
+// Start session and load authentication functions
+require_once __DIR__ . '/auth.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,11 +86,8 @@
 
                 <!-- User Authentication / Profile -->
                 <?php
-                // Check if user is logged in (only if session is already active)
-                $isLoggedIn = false;
-                if (session_status() === PHP_SESSION_ACTIVE) {
-                    $isLoggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
-                }
+                // Check if user is logged in
+                $isLoggedIn = isLoggedIn();
                 ?>
                 
                 <?php if ($isLoggedIn): ?>

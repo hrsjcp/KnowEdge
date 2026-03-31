@@ -58,6 +58,29 @@ CREATE TABLE user_attempts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================
+-- Questions Table
+-- ==========================================
+DROP TABLE IF EXISTS questions;
+CREATE TABLE questions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    test_id INT NOT NULL,
+    question_text TEXT NOT NULL,
+    option_a VARCHAR(500) NOT NULL,
+    option_b VARCHAR(500) NOT NULL,
+    option_c VARCHAR(500) NOT NULL,
+    option_d VARCHAR(500) NOT NULL,
+    correct_option ENUM('A', 'B', 'C', 'D') NOT NULL,
+    explanation TEXT,
+    marks INT DEFAULT 1,
+    negative_marks DECIMAL(3,1) DEFAULT 0.0,
+    order_num INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (test_id) REFERENCES tests(id) ON DELETE CASCADE,
+    INDEX idx_test (test_id),
+    INDEX idx_order (test_id, order_num)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
 -- Tests Table (Existing)
 -- ==========================================
 DROP TABLE IF EXISTS tests;
