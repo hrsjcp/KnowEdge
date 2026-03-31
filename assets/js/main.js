@@ -272,11 +272,11 @@ function trackTestView(testId) {
 }
 
 /**
- * Handle test submission
+ * Handle test submission (generic placeholder)
  * @param {number} testId - Test ID
  * @param {Object} answers - User answers
  */
-function submitTest(testId, answers) {
+function handleGenericTestSubmission(testId, answers) {
     // Test submission logic can be implemented here
     console.log('Submitting test:', testId);
     console.log('Answers:', answers);
@@ -341,7 +341,7 @@ window.KnowEdge = {
     printTestDetails,
     shareOnSocial,
     trackTestView,
-    submitTest,
+    handleGenericTestSubmission,
     startCountdown,
     formatTimeRemaining
 };

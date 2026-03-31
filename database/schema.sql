@@ -48,6 +48,9 @@ CREATE TABLE user_attempts (
     passed BOOLEAN DEFAULT FALSE,
     time_taken_minutes INT DEFAULT 0,
     answers TEXT,
+    correct_answers INT DEFAULT 0,
+    incorrect_answers INT DEFAULT 0,
+    unanswered INT DEFAULT 0,
     started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -55,6 +58,28 @@ CREATE TABLE user_attempts (
     INDEX idx_user (user_id),
     INDEX idx_test (test_id),
     INDEX idx_user_test (user_id, test_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- Test Sessions Table (for tracking in-progress tests)
+-- ==========================================
+DROP TABLE IF EXISTS test_sessions;
+CREATE TABLE test_sessions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    test_id INT NOT NULL,
+    answers TEXT,
+    current_question INT DEFAULT 1,
+    time_elapsed INT DEFAULT 0,
+    status ENUM('in_progress', 'abandoned', 'completed') DEFAULT 'in_progress',
+    started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (test_id) REFERENCES tests(id) ON DELETE CASCADE,
+    INDEX idx_user (user_id),
+    INDEX idx_test (test_id),
+    INDEX idx_status (status),
+    INDEX idx_user_test (user_id, test_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================
