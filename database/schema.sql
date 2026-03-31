@@ -1,12 +1,65 @@
 -- KnowEdge Database Schema
 -- Database Name: knowedge
--- Table Name: tests
 
 -- Create database if not exists
 CREATE DATABASE IF NOT EXISTS knowedge;
 USE knowedge;
 
--- Drop table if exists (for fresh setup)
+-- ==========================================
+-- Users Table
+-- ==========================================
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100),
+    avatar_url VARCHAR(500) DEFAULT 'https://ui-avatars.com/api/?name=User&background=0d6efd&color=fff&size=200',
+    bio TEXT,
+    phone VARCHAR(20),
+    date_of_birth DATE,
+    gender ENUM('Male', 'Female', 'Other', 'Prefer not to say') DEFAULT 'Prefer not to say',
+    country VARCHAR(50),
+    city VARCHAR(50),
+    is_email_verified BOOLEAN DEFAULT FALSE,
+    verification_token VARCHAR(100),
+    reset_token VARCHAR(100),
+    reset_token_expires TIMESTAMP NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_username (username),
+    INDEX idx_active (is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- User Test Attempts Table
+-- ==========================================
+DROP TABLE IF EXISTS user_attempts;
+CREATE TABLE user_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    test_id INT NOT NULL,
+    score DECIMAL(5,2) DEFAULT 0.00,
+    percentage DECIMAL(5,2) DEFAULT 0.00,
+    passed BOOLEAN DEFAULT FALSE,
+    time_taken_minutes INT DEFAULT 0,
+    answers TEXT,
+    started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (test_id) REFERENCES tests(id) ON DELETE CASCADE,
+    INDEX idx_user (user_id),
+    INDEX idx_test (test_id),
+    INDEX idx_user_test (user_id, test_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- Tests Table (Existing)
+-- ==========================================
 DROP TABLE IF EXISTS tests;
 
 -- Create tests table

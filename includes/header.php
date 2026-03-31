@@ -32,7 +32,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav me-auto">
                     <li class="nav-item">
                         <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'index.php' ? 'active' : ''; ?>" href="index.php">
                             <i class="bi bi-house-door me-1"></i> Home
@@ -69,7 +69,9 @@
                         </a>
                     </li>
                 </ul>
-                <form class="d-flex ms-lg-3" action="tests.php" method="GET">
+
+                <!-- Search Form -->
+                <form class="d-flex me-3" action="tests.php" method="GET">
                     <div class="input-group">
                         <input type="text" class="form-control" name="search" placeholder="Search tests..." aria-label="Search">
                         <button class="btn btn-outline-light" type="submit">
@@ -77,6 +79,51 @@
                         </button>
                     </div>
                 </form>
+
+                <!-- User Authentication / Profile -->
+                <?php
+                // Check if user is logged in (only if session is already active)
+                $isLoggedIn = false;
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    $isLoggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+                }
+                ?>
+                
+                <?php if ($isLoggedIn): ?>
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="<?php echo htmlspecialchars($_SESSION['avatar_url'] ?? 'https://ui-avatars.com/api/?name=User&background=0d6efd&color=fff&size=32'); ?>" 
+                                 alt="Avatar" 
+                                 class="rounded-circle me-2" 
+                                 width="32" 
+                                 height="32"
+                                 style="object-fit: cover;">
+                            <span class="d-none d-lg-inline"><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item" href="profile.php">
+                                    <i class="bi bi-person me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="logout.php">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                <?php else: ?>
+                    <div class="d-flex gap-2">
+                        <a href="login.php" class="btn btn-outline-light">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                        </a>
+                        <a href="signup.php" class="btn btn-light">
+                            <i class="bi bi-person-plus me-1"></i>Sign Up
+                        </a>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </nav>

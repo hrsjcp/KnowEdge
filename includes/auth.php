@@ -1,0 +1,342 @@
+<?php
+/**
+ * Authentication Helper
+ * 
+ * Handles user authentication, session management, and related functions.
+ */
+
+// Start session if not already started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../config/database.php';
+
+/**
+ * Register a new user
+ * 
+ * @param string $username Username
+ * @param string $email Email address
+ * @param string $password Plain text password
+ * @param string $full_name Full name (optional)
+ * @return array ['success' => bool, 'message' => string, 'user_id' => int|null]
+ */
+function registerUser($username, $email, $password, $full_name = '') {
+    try {
+        $pdo = getDbConnection();
+        
+        // Check if username already exists
+        $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
+        $stmt->execute([$username]);
+        if ($stmt->fetch()) {
+            return ['success' => false, 'message' => 'Username already taken. Please choose another.'];
+        }
+        
+        // Check if email already exists
+        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt->execute([$email]);
+        if ($stmt->fetch()) {
+            return ['success' => false, 'message' => 'Email already registered. Please login or use another email.'];
+        }
+        
+        // Validate username format
+        if (!preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username)) {
+            return ['success' => false, 'message' => 'Username must be 3-20 characters, containing only letters, numbers, and underscores.'];
+        }
+        
+        // Validate email format
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'message' => 'Please enter a valid email address.'];
+        }
+        
+        // Validate password strength
+        if (strlen($password) < 6) {
+            return ['success' => false, 'message' => 'Password must be at least 6 characters long.'];
+        }
+        
+        // Hash password
+        $password_hash = password_hash($password, PASSWORD_DEFAULT);
+        
+        // Generate avatar URL based on username
+        $avatar_url = 'https://ui-avatars.com/api/?name=' . urlencode($full_name ?: $username) . '&background=0d6efd&color=fff&size=200';
+        
+        // Insert user
+        $stmt = $pdo->prepare("
+            INSERT INTO users (username, email, password_hash, full_name, avatar_url) 
+            VALUES (?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([$username, $email, $password_hash, $full_name, $avatar_url]);
+        
+        $user_id = $pdo->lastInsertId();
+        
+        return ['success' => true, 'message' => 'Registration successful!', 'user_id' => $user_id];
+        
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'An error occurred. Please try again later.'];
+    }
+}
+
+/**
+ * Authenticate user login
+ * 
+ * @param string $username_email Username or email
+ * @param string $password Plain text password
+ * @return array ['success' => bool, 'message' => string, 'user' => array|null]
+ */
+function loginUser($username_email, $password) {
+    try {
+        $pdo = getDbConnection();
+        
+        // Find user by username or email
+        $stmt = $pdo->prepare("
+            SELECT id, username, email, password_hash, full_name, avatar_url, is_active 
+            FROM users 
+            WHERE (username = ? OR email = ?) AND is_active = 1
+        ");
+        $stmt->execute([$username_email, $username_email]);
+        $user = $stmt->fetch();
+        
+        if (!$user) {
+            return ['success' => false, 'message' => 'User not found. Please check your credentials.'];
+        }
+        
+        // Verify password
+        if (!password_verify($password, $user['password_hash'])) {
+            return ['success' => false, 'message' => 'Invalid password. Please try again.'];
+        }
+        
+        // Update last login
+        $stmt = $pdo->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
+        $stmt->execute([$user['id']]);
+        
+        // Set session variables
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['avatar_url'] = $user['avatar_url'];
+        $_SESSION['logged_in'] = true;
+        
+        return [
+            'success' => true, 
+            'message' => 'Login successful! Welcome back, ' . htmlspecialchars($user['username']) . '!',
+            'user' => $user
+        ];
+        
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'An error occurred. Please try again later.'];
+    }
+}
+
+/**
+ * Logout user
+ */
+function logoutUser() {
+    // Unset all session variables
+    $_SESSION = [];
+    
+    // Destroy the session cookie
+    if (isset($_COOKIE[session_name()])) {
+        setcookie(session_name(), '', time() - 3600, '/');
+    }
+    
+    // Destroy the session
+    session_destroy();
+}
+
+/**
+ * Check if user is logged in
+ * 
+ * @return bool
+ */
+function isLoggedIn() {
+    return isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+}
+
+/**
+ * Get current user ID
+ * 
+ * @return int|null
+ */
+function getCurrentUserId() {
+    return $_SESSION['user_id'] ?? null;
+}
+
+/**
+ * Get current user data
+ * 
+ * @return array|null
+ */
+function getCurrentUser() {
+    if (!isLoggedIn()) {
+        return null;
+    }
+    
+    try {
+        $pdo = getDbConnection();
+        $stmt = $pdo->prepare("
+            SELECT id, username, email, full_name, avatar_url, bio, phone, 
+                   date_of_birth, gender, country, city, is_email_verified, 
+                   last_login, created_at
+            FROM users 
+            WHERE id = ?
+        ");
+        $stmt->execute([$_SESSION['user_id']]);
+        return $stmt->fetch();
+    } catch (PDOException $e) {
+        return null;
+    }
+}
+
+/**
+ * Update user profile
+ * 
+ * @param int $user_id User ID
+ * @param array $data Profile data
+ * @return array ['success' => bool, 'message' => string]
+ */
+function updateProfile($user_id, $data) {
+    try {
+        $pdo = getDbConnection();
+        
+        $allowed_fields = ['full_name', 'bio', 'phone', 'date_of_birth', 'gender', 'country', 'city'];
+        $updates = [];
+        $values = [];
+        
+        foreach ($allowed_fields as $field) {
+            if (array_key_exists($field, $data)) {
+                $updates[] = "$field = ?";
+                $values[] = $data[$field] ?: null;
+            }
+        }
+        
+        // Update avatar URL if full_name changed
+        if (isset($data['full_name']) && !empty($data['full_name'])) {
+            $avatar_url = 'https://ui-avatars.com/api/?name=' . urlencode($data['full_name']) . '&background=0d6efd&color=fff&size=200';
+            $updates[] = "avatar_url = ?";
+            $values[] = $avatar_url;
+        }
+        
+        if (empty($updates)) {
+            return ['success' => false, 'message' => 'No changes to update.'];
+        }
+        
+        $values[] = $user_id;
+        $sql = "UPDATE users SET " . implode(', ', $updates) . " WHERE id = ?";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($values);
+        
+        // Update session if full_name was changed
+        if (isset($data['full_name'])) {
+            $_SESSION['full_name'] = $data['full_name'];
+            if (isset($avatar_url)) {
+                $_SESSION['avatar_url'] = $avatar_url;
+            }
+        }
+        
+        return ['success' => true, 'message' => 'Profile updated successfully!'];
+        
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'An error occurred. Please try again later.'];
+    }
+}
+
+/**
+ * Change user password
+ * 
+ * @param int $user_id User ID
+ * @param string $current_password Current password
+ * @param string $new_password New password
+ * @return array ['success' => bool, 'message' => string]
+ */
+function changePassword($user_id, $current_password, $new_password) {
+    try {
+        $pdo = getDbConnection();
+        
+        // Get current password hash
+        $stmt = $pdo->prepare("SELECT password_hash FROM users WHERE id = ?");
+        $stmt->execute([$user_id]);
+        $user = $stmt->fetch();
+        
+        if (!$user) {
+            return ['success' => false, 'message' => 'User not found.'];
+        }
+        
+        // Verify current password
+        if (!password_verify($current_password, $user['password_hash'])) {
+            return ['success' => false, 'message' => 'Current password is incorrect.'];
+        }
+        
+        // Validate new password
+        if (strlen($new_password) < 6) {
+            return ['success' => false, 'message' => 'New password must be at least 6 characters long.'];
+        }
+        
+        // Update password
+        $new_hash = password_hash($new_password, PASSWORD_DEFAULT);
+        $stmt = $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
+        $stmt->execute([$new_hash, $user_id]);
+        
+        return ['success' => true, 'message' => 'Password changed successfully!'];
+        
+    } catch (PDOException $e) {
+        return ['success' => false, 'message' => 'An error occurred. Please try again later.'];
+    }
+}
+
+/**
+ * Get user statistics
+ * 
+ * @param int $user_id User ID
+ * @return array
+ */
+function getUserStats($user_id) {
+    try {
+        $pdo = getDbConnection();
+        
+        $stats = [];
+        
+        // Total attempts
+        $stmt = $pdo->prepare("SELECT COUNT(*) as total_attempts FROM user_attempts WHERE user_id = ?");
+        $stmt->execute([$user_id]);
+        $stats['total_attempts'] = $stmt->fetch()['total_attempts'] ?? 0;
+        
+        // Passed tests
+        $stmt = $pdo->prepare("SELECT COUNT(*) as passed_tests FROM user_attempts WHERE user_id = ? AND passed = 1");
+        $stmt->execute([$user_id]);
+        $stats['passed_tests'] = $stmt->fetch()['passed_tests'] ?? 0;
+        
+        // Average score
+        $stmt = $pdo->prepare("SELECT AVG(percentage) as avg_score FROM user_attempts WHERE user_id = ?");
+        $stmt->execute([$user_id]);
+        $stats['avg_score'] = round($stmt->fetch()['avg_score'] ?? 0, 2);
+        
+        // Recent attempts
+        $stmt = $pdo->prepare("
+            SELECT ua.*, t.title, t.category 
+            FROM user_attempts ua 
+            JOIN tests t ON ua.test_id = t.id 
+            WHERE ua.user_id = ? 
+            ORDER BY ua.completed_at DESC 
+            LIMIT 5
+        ");
+        $stmt->execute([$user_id]);
+        $stats['recent_attempts'] = $stmt->fetchAll();
+        
+        return $stats;
+        
+    } catch (PDOException $e) {
+        return ['total_attempts' => 0, 'passed_tests' => 0, 'avg_score' => 0, 'recent_attempts' => []];
+    }
+}
+
+/**
+ * Require login - redirect to login page if not logged in
+ */
+function requireLogin() {
+    if (!isLoggedIn()) {
+        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
+        header('Location: login.php');
+        exit;
+    }
+}
