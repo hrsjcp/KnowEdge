@@ -15,6 +15,7 @@ $errors = [];
 $success = '';
 $user = getCurrentUser();
 $stats = getUserStats($user['id']);
+$isPremiumUser = isPremiumUser();
 
 // Handle profile update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
@@ -64,6 +65,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             } else {
                 $errors[] = $result['message'];
             }
+        }
+    } elseif ($_POST['action'] === 'cancel_subscription') {
+        try {
+            $pdo = getDbConnection();
+            
+            // Update user's premium status
+            $stmt = $pdo->prepare("UPDATE users SET is_premium = 0, subscription_expires_at = NULL WHERE id = ?");
+            $stmt->execute([$user['id']]);
+            
+            // Update subscription history
+            $stmt = $pdo->prepare("
+                UPDATE subscription_history 
+                SET status = 'cancelled' 
+                WHERE user_id = ? AND status = 'active'
+            ");
+            $stmt->execute([$user['id']]);
+            
+            $success = 'Your premium subscription has been cancelled. You will lose access to premium tests immediately.';
+            $isPremiumUser = false;
+            $user = getCurrentUser();
+        } catch (Exception $e) {
+            $errors[] = 'Failed to cancel subscription. Please try again.';
         }
     }
 }
@@ -128,9 +151,15 @@ include 'includes/header.php';
                         <i class="bi bi-envelope me-1"></i><?php echo htmlspecialchars($user['email']); ?>
                     </p>
                     <div class="d-flex justify-content-center gap-2">
-                        <span class="badge bg-primary">
-                            <i class="bi bi-star me-1"></i>Member
-                        </span>
+                        <?php if ($isPremiumUser): ?>
+                            <span class="badge bg-warning text-dark">
+                                <i class="bi bi-star-fill me-1"></i>Premium Member
+                            </span>
+                        <?php else: ?>
+                            <span class="badge bg-primary">
+                                <i class="bi bi-star me-1"></i>Member
+                            </span>
+                        <?php endif; ?>
                         <?php if ($user['is_email_verified']): ?>
                             <span class="badge bg-success">
                                 <i class="bi bi-check-circle me-1"></i>Verified
@@ -319,6 +348,69 @@ include 'includes/header.php';
                             </button>
                         </div>
                     </form>
+                </div>
+            </div>
+
+            <!-- Premium Subscription Section -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-star me-2"></i>Premium Subscription
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <?php if ($isPremiumUser): ?>
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-star-fill text-warning me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-0 text-success">Premium Member</h6>
+                                        <small class="text-muted">
+                                            <?php if (!empty($user['subscription_expires_at'])): ?>
+                                                Subscription expires: <?php echo date('M d, Y', strtotime($user['subscription_expires_at'])); ?>
+                                            <?php else: ?>
+                                                Lifetime membership
+                                            <?php endif; ?>
+                                        </small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-check-circle text-success me-1"></i>
+                                    You have access to all premium tests and features.
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                <form method="POST" action="profile.php" onsubmit="return confirm('Are you sure you want to cancel your premium subscription? You will lose access to premium tests immediately.');">
+                                    <input type="hidden" name="action" value="cancel_subscription">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-x-circle me-1"></i>Cancel Subscription
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="bi bi-star text-muted me-2" style="font-size: 1.5rem;"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Not a Premium Member</h6>
+                                        <small class="text-muted">Upgrade to access all premium tests.</small>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Premium members get access to all tests, unlimited attempts, and detailed analytics.
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                <a href="upgrade.php" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-star-fill me-1"></i>Upgrade Now
+                                </a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 

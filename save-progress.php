@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'config/database.php';
+require_once 'includes/auth.php';
 
 // Set JSON content type
 header('Content-Type: application/json');
@@ -25,6 +26,31 @@ if ($testId <= 0) {
 }
 
 $pdo = getDbConnection();
+
+// Get test details including premium status
+$stmt = $pdo->prepare("SELECT is_premium FROM tests WHERE id = ?");
+$stmt->execute([$testId]);
+$test = $stmt->fetch();
+
+if (!$test) {
+    echo json_encode(['success' => false, 'error' => 'Test not found']);
+    exit;
+}
+
+// Check if this is a premium test and user has access
+$isPremiumTest = !empty($test['is_premium']);
+$isPremiumUser = isPremiumUser();
+$isLoggedIn = isLoggedIn();
+
+// If test is premium and user doesn't have access, deny saving progress
+if ($isPremiumTest && !$isPremiumUser) {
+    if (!$isLoggedIn) {
+        echo json_encode(['success' => false, 'error' => 'You must be logged in to save progress.']);
+    } else {
+        echo json_encode(['success' => false, 'error' => 'This is a premium test. Please upgrade to premium to save progress.']);
+    }
+    exit;
+}
 
 // Get user ID if logged in
 $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;

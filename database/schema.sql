@@ -30,6 +30,8 @@ CREATE TABLE users (
     last_login TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    is_premium BOOLEAN DEFAULT FALSE,
+    subscription_expires_at TIMESTAMP NULL,
     INDEX idx_email (email),
     INDEX idx_username (username),
     INDEX idx_active (is_active)
@@ -126,6 +128,7 @@ CREATE TABLE tests (
     views_count INT DEFAULT 0,
     attempts_count INT DEFAULT 0,
     avg_score DECIMAL(5,2) DEFAULT 0.00,
+    is_premium BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_category (category),

@@ -3,7 +3,12 @@ $pageTitle = 'All Tests';
 require_once 'includes/header.php';
 
 require_once 'config/database.php';
+require_once 'includes/auth.php';
 $pdo = getDbConnection();
+
+// Check if user is premium
+$isPremiumUser = isPremiumUser();
+$isLoggedIn = isLoggedIn();
 
 // Build query based on filters
 $where = ['is_active = 1'];
@@ -86,12 +91,23 @@ $currentSort = $_GET['sort'] ?? '';
                 <li class="breadcrumb-item active" aria-current="page">All Tests</li>
             </ol>
         </nav>
-        <h1 class="h3 fw-bold mb-0">
-            <i class="bi bi-list-check me-2"></i>Available Tests
-            <?php if ($totalTests > 0): ?>
-                <span class="badge bg-primary ms-2"><?php echo $totalTests; ?> Tests</span>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h1 class="h3 fw-bold mb-0">
+                <i class="bi bi-list-check me-2"></i>Available Tests
+                <?php if ($totalTests > 0): ?>
+                    <span class="badge bg-primary ms-2"><?php echo $totalTests; ?> Tests</span>
+                <?php endif; ?>
+            </h1>
+            <?php if (!$isPremiumUser): ?>
+                <a href="upgrade.php" class="btn btn-warning btn-sm">
+                    <i class="bi bi-star-fill me-1"></i>Upgrade to Premium
+                </a>
+            <?php else: ?>
+                <span class="badge bg-success">
+                    <i class="bi bi-star-fill me-1"></i>Premium Member
+                </span>
             <?php endif; ?>
-        </h1>
+        </div>
     </div>
 </section>
 
@@ -199,16 +215,28 @@ $currentSort = $_GET['sort'] ?? '';
                     <div class="row g-4">
                         <?php foreach ($tests as $test): ?>
                             <div class="col-md-6 col-lg-4">
-                                <div class="card test-card h-100 shadow-sm hover-shadow">
-                                    <img src="<?php echo htmlspecialchars($test['image_url']); ?>" 
-                                         class="card-img-top" alt="<?php echo htmlspecialchars($test['title']); ?>" 
-                                         style="height: 160px; object-fit: cover;">
+                                <div class="card test-card h-100 shadow-sm hover-shadow <?php echo !empty($test['is_premium']) ? 'border-warning' : ''; ?>">
+                                    <div class="position-relative">
+                                        <img src="<?php echo htmlspecialchars($test['image_url']); ?>" 
+                                             class="card-img-top" alt="<?php echo htmlspecialchars($test['title']); ?>" 
+                                             style="height: 160px; object-fit: cover;">
+                                        <?php if (!empty($test['is_premium'])): ?>
+                                            <span class="position-absolute top-0 end-0 m-2 badge bg-warning text-dark">
+                                                <i class="bi bi-star-fill me-1"></i>Premium
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
                                     <div class="card-body">
                                         <div class="d-flex flex-wrap gap-1 mb-2">
                                             <span class="badge bg-primary"><?php echo htmlspecialchars($test['category']); ?></span>
                                             <span class="badge bg-<?php echo $test['difficulty_level'] == 'Beginner' ? 'success' : ($test['difficulty_level'] == 'Intermediate' ? 'warning' : 'danger'); ?>">
                                                 <?php echo htmlspecialchars($test['difficulty_level']); ?>
                                             </span>
+                                            <!-- <?php if (!empty($test['is_premium'])): ?>
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-star-fill me-1"></i>Premium
+                                                </span>
+                                            <?php endif; ?> -->
                                             <?php if ($test['is_trending']): ?>
                                                 <span class="badge bg-danger">
                                                     <i class="bi bi-fire me-1"></i>Trending
@@ -230,9 +258,15 @@ $currentSort = $_GET['sort'] ?? '';
                                             <span class="text-muted small">
                                                 <i class="bi bi-trophy me-1"></i>Pass: <?php echo $test['passing_score']; ?>%
                                             </span>
-                                            <a href="test-details.php?id=<?php echo $test['id']; ?>" class="btn btn-sm btn-primary">
-                                                Start Test
-                                            </a>
+                                            <?php if (!empty($test['is_premium']) && !$isPremiumUser): ?>
+                                                <a href="upgrade.php" class="btn btn-sm btn-warning">
+                                                    <i class="bi bi-lock me-1"></i>Upgrade
+                                                </a>
+                                            <?php else: ?>
+                                                <a href="test-details.php?id=<?php echo $test['id']; ?>" class="btn btn-sm btn-primary">
+                                                    Start Test
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 </div>
