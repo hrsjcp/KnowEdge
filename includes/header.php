@@ -88,6 +88,7 @@ require_once __DIR__ . '/auth.php';
                 <?php
                 // Check if user is logged in
                 $isLoggedIn = isLoggedIn();
+                $isPremiumUser = isPremiumUser();
                 ?>
                 
                 <?php if ($isLoggedIn): ?>
@@ -99,6 +100,9 @@ require_once __DIR__ . '/auth.php';
                                  width="32" 
                                  height="32"
                                  style="object-fit: cover;">
+                            <?php if ($isPremiumUser): ?>
+                                <i class="bi bi-star-fill text-warning me-1" title="Premium Member"></i>
+                            <?php endif; ?>
                             <span class="d-none d-lg-inline"><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
@@ -107,6 +111,19 @@ require_once __DIR__ . '/auth.php';
                                     <i class="bi bi-person me-2"></i>My Profile
                                 </a>
                             </li>
+                            <?php if (!$isPremiumUser): ?>
+                            <li>
+                                <a class="dropdown-item text-warning" href="upgrade.php">
+                                    <i class="bi bi-star-fill me-2"></i>Upgrade to Premium
+                                </a>
+                            </li>
+                            <?php else: ?>
+                            <li>
+                                <span class="dropdown-item text-success">
+                                    <i class="bi bi-check-circle me-2"></i>Premium Member
+                                </span>
+                            </li>
+                            <?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-danger" href="logout.php">

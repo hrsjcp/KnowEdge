@@ -177,7 +177,7 @@ function getCurrentUser() {
         $stmt = $pdo->prepare("
             SELECT id, username, email, full_name, avatar_url, bio, phone, 
                    date_of_birth, gender, country, city, is_email_verified, 
-                   last_login, created_at
+                   last_login, created_at, is_premium, subscription_expires_at
             FROM users 
             WHERE id = ?
         ");
@@ -185,6 +185,105 @@ function getCurrentUser() {
         return $stmt->fetch();
     } catch (PDOException $e) {
         return null;
+    }
+}
+
+/**
+ * Check if current user has premium subscription
+ * 
+ * @return bool
+ */
+function isPremiumUser() {
+    if (!isLoggedIn()) {
+        return false;
+    }
+    
+    try {
+        $pdo = getDbConnection();
+        $stmt = $pdo->prepare("
+            SELECT is_premium, subscription_expires_at 
+            FROM users 
+            WHERE id = ?
+        ");
+        $stmt->execute([$_SESSION['user_id']]);
+        $user = $stmt->fetch();
+        
+        if (!$user) {
+            return false;
+        }
+        
+        // If is_premium is true, check if subscription has expired
+        if ($user['is_premium']) {
+            if ($user['subscription_expires_at']) {
+                $expiresAt = strtotime($user['subscription_expires_at']);
+                $now = time();
+                
+                // If subscription has expired, update the status
+                if ($expiresAt < $now) {
+                    $updateStmt = $pdo->prepare("UPDATE users SET is_premium = 0 WHERE id = ?");
+                    $updateStmt->execute([$_SESSION['user_id']]);
+                    return false;
+                }
+                
+                return true;
+            }
+            // If is_premium is set but no expiration, treat as lifetime premium
+            return true;
+        }
+        
+        return false;
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/**
+ * Refresh premium status in session
+ */
+function refreshPremiumStatus() {
+    global $premiumUser;
+    $premiumUser = isPremiumUser();
+}
+
+/**
+ * Check if user can access a test
+ * 
+ * @param int $testId Test ID
+ * @return array ['can_access' => bool, 'is_premium_test' => bool, 'reason' => string]
+ */
+function canAccessTest($testId) {
+    try {
+        $pdo = getDbConnection();
+        
+        // Get test premium status
+        $stmt = $pdo->prepare("SELECT is_premium FROM tests WHERE id = ?");
+        $stmt->execute([$testId]);
+        $test = $stmt->fetch();
+        
+        if (!$test) {
+            return ['can_access' => false, 'is_premium_test' => false, 'reason' => 'Test not found'];
+        }
+        
+        $isPremiumTest = (bool)$test['is_premium'];
+        
+        // If test is free, anyone can access
+        if (!$isPremiumTest) {
+            return ['can_access' => true, 'is_premium_test' => false, 'reason' => ''];
+        }
+        
+        // If test is premium, user must be logged in and have premium subscription
+        if (!isLoggedIn()) {
+            return ['can_access' => false, 'is_premium_test' => true, 'reason' => 'login_required'];
+        }
+        
+        if (!isPremiumUser()) {
+            return ['can_access' => false, 'is_premium_test' => true, 'reason' => 'premium_required'];
+        }
+        
+        return ['can_access' => true, 'is_premium_test' => true, 'reason' => ''];
+        
+    } catch (PDOException $e) {
+        return ['can_access' => false, 'is_premium_test' => false, 'reason' => 'error'];
     }
 }
 

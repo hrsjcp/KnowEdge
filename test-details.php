@@ -1,5 +1,6 @@
 <?php
 require_once 'config/database.php';
+require_once 'includes/auth.php';
 $pdo = getDbConnection();
 
 // Get test ID from URL
@@ -30,6 +31,18 @@ if (!$test) {
     <?php
     require_once 'includes/footer.php';
     exit;
+}
+
+// Check if this is a premium test and user access
+$isPremiumTest = !empty($test['is_premium']);
+$isPremiumUser = isPremiumUser();
+$isLoggedIn = isLoggedIn();
+$canAccessTest = !$isPremiumTest || $isPremiumUser;
+
+// Determine the restriction message/reason
+$restrictionReason = '';
+if ($isPremiumTest && !$isPremiumUser) {
+    $restrictionReason = $isLoggedIn ? 'premium_required' : 'login_required';
 }
 
 $pageTitle = $test['title'];
@@ -81,6 +94,11 @@ $relatedTests = $relatedStmt->fetchAll();
                                     <span class="badge bg-<?php echo $test['difficulty_level'] == 'Beginner' ? 'success' : ($test['difficulty_level'] == 'Intermediate' ? 'warning' : 'danger'); ?> fs-6">
                                         <?php echo htmlspecialchars($test['difficulty_level']); ?>
                                     </span>
+                                    <?php if ($isPremiumTest): ?>
+                                        <span class="badge bg-warning text-dark fs-6">
+                                            <i class="bi bi-star-fill me-1"></i>Premium
+                                        </span>
+                                    <?php endif; ?>
                                     <?php if ($test['is_trending']): ?>
                                         <span class="badge bg-danger fs-6">
                                             <i class="bi bi-fire me-1"></i>Trending
@@ -198,9 +216,31 @@ $relatedTests = $relatedStmt->fetchAll();
                     <div class="card-body text-center py-4">
                         <h5 class="card-title fw-bold mb-3">Ready to test your knowledge?</h5>
                         <p class="text-muted mb-4">You have <?php echo $test['duration_minutes']; ?> minutes to complete <?php echo $test['questions_count']; ?> questions.</p>
-                        <button class="btn btn-primary btn-lg px-5" onclick="startTest(<?php echo $test['id']; ?>)">
-                            <i class="bi bi-play-circle me-2"></i>Start Test Now
-                        </button>
+                        <?php if ($canAccessTest): ?>
+                            <button class="btn btn-primary btn-lg px-5" onclick="startTest(<?php echo $test['id']; ?>)">
+                                <i class="bi bi-play-circle me-2"></i>Start Test Now
+                            </button>
+                        <?php elseif (!$isLoggedIn): ?>
+                            <div class="alert alert-warning d-inline-block" role="alert">
+                                <i class="bi bi-lock me-2"></i>This is a premium test. Please 
+                                <a href="login.php?redirect=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>" class="alert-link">login</a> 
+                                with a premium account to start.
+                            </div>
+                            <div class="mt-3">
+                                <a href="upgrade.php" class="btn btn-warning btn-lg px-5">
+                                    <i class="bi bi-star-fill me-2"></i>Upgrade to Premium
+                                </a>
+                            </div>
+                        <?php else: ?>
+                            <div class="alert alert-warning d-inline-block" role="alert">
+                                <i class="bi bi-lock me-2"></i>This is a premium test. Upgrade to premium to access.
+                            </div>
+                            <div class="mt-3">
+                                <a href="upgrade.php" class="btn btn-warning btn-lg px-5">
+                                    <i class="bi bi-star-fill me-2"></i>Upgrade to Premium
+                                </a>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
