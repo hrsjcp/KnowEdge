@@ -33,14 +33,47 @@ if (!$test) {
     exit;
 }
 
-// Fetch questions for this test
-$questionsStmt = $pdo->prepare("
-    SELECT * FROM questions 
-    WHERE test_id = ? 
-    ORDER BY order_num ASC, id ASC
-");
-$questionsStmt->execute([$testId]);
-$questions = $questionsStmt->fetchAll();
+// Increment view count when user starts the test
+$viewStmt = $pdo->prepare("UPDATE tests SET views_count = views_count + 1 WHERE id = ?");
+$viewStmt->execute([$testId]);
+
+// Refresh test data to get updated view count
+$stmt = $pdo->prepare("SELECT * FROM tests WHERE id = ?");
+$stmt->execute([$testId]);
+$test = $stmt->fetch();
+
+// Fetch random questions for this test
+$questionsCount = $test['questions_count'];
+
+// Check if we have enough questions
+$countStmt = $pdo->prepare("SELECT COUNT(*) as total FROM questions WHERE test_id = ?");
+$countStmt->execute([$testId]);
+$totalQuestions = $countStmt->fetch()['total'];
+
+// If not enough questions, get all; otherwise, randomly select
+if ($totalQuestions <= $questionsCount) {
+    // Not enough questions, get all
+    $questionsStmt = $pdo->prepare("
+        SELECT * FROM questions 
+        WHERE test_id = ? 
+        ORDER BY order_num ASC, id ASC
+    ");
+    $questionsStmt->execute([$testId]);
+    $questions = $questionsStmt->fetchAll();
+} else {
+    // Randomly select questions using MySQL's RAND()
+    $questionsStmt = $pdo->prepare("
+        SELECT * FROM questions 
+        WHERE test_id = ? 
+        ORDER BY RAND() 
+        LIMIT ?
+    ");
+    $questionsStmt->execute([$testId, $questionsCount]);
+    $questions = $questionsStmt->fetchAll();
+    
+    // Re-index for consistent display
+    $questions = array_values($questions);
+}
 
 // Generate consistent IDs for all questions (using index-based IDs for JavaScript navigation)
 foreach ($questions as $index => $q) {
@@ -222,7 +255,8 @@ require_once 'includes/header.php';
                 <h5 class="mb-0"><?php echo htmlspecialchars($test['title']); ?></h5>
                 <small class="opacity-75">
                     <i class="bi bi-list-task me-1"></i><?php echo count($questions); ?> Questions | 
-                    <i class="bi bi-clock me-1"></i><?php echo $test['duration_minutes']; ?> Minutes
+                    <i class="bi bi-clock me-1"></i><?php echo $test['duration_minutes']; ?> Minutes |
+                    <i class="bi bi-eye me-1"></i><?php echo number_format($test['views_count']); ?> Views
                 </small>
             </div>
             <div class="d-flex align-items-center gap-3">
