@@ -32,10 +32,6 @@ if (!$test) {
     exit;
 }
 
-// Update view count
-$updateStmt = $pdo->prepare("UPDATE tests SET views_count = views_count + 1 WHERE id = ?");
-$updateStmt->execute([$testId]);
-
 $pageTitle = $test['title'];
 require_once 'includes/header.php';
 

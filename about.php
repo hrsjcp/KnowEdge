@@ -120,7 +120,7 @@ $stats = $statsStmt->fetch();
             <div class="col-md-4">
                 <div class="card h-100 border-0 shadow-sm text-center p-4">
                     <div class="feature-icon mb-3">
-                        <i class="bi bi-device-mobile text-primary fs-1"></i>
+                        <i class="bi bi-phone text-primary fs-1"></i>
                     </div>
                     <h4 class="card-title">Mobile Friendly</h4>
                     <p class="card-text text-muted">

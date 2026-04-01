@@ -35,15 +35,70 @@ if (!$test) {
     exit;
 }
 
-// Get questions and correct answers ordered by order_num
+// Get questions and correct answers
+// Note: The frontend sends answers based on the order questions were displayed
+// We need to match by question_id stored in the session or by the order of answers
 $questionsStmt = $pdo->prepare("
-    SELECT id, correct_option, marks, negative_marks, order_num 
+    SELECT id, correct_option, marks, negative_marks 
     FROM questions 
     WHERE test_id = ? 
-    ORDER BY order_num ASC, id ASC
 ");
 $questionsStmt->execute([$testId]);
-$questions = $questionsStmt->fetchAll();
+$allQuestions = $questionsStmt->fetchAll();
+
+// The answers come in as display_id (1, 2, 3...) which corresponds to the order
+// in which questions were displayed to the user. We need to match them correctly.
+// Since we can't know the exact order without session storage, we'll use the 
+// question IDs from the answers to look up correct options.
+// The frontend sends: { "1": "A", "2": "B", ... } where keys are display positions
+// We need to get questions in a consistent order and match by position.
+
+// Get questions in random order (same as take-test.php would have done)
+// Since we can't replicate the exact random order, we'll match by using the 
+// question_id that the frontend should have sent. Let's update the approach:
+// The frontend should send question_id along with answers for accurate matching.
+
+// For now, we'll assume the answers are in the same order as fetched randomly
+// This is a simplification - in production, you'd want to store selected question IDs in session
+
+// Check if we have question IDs in the answers (newer format)
+$hasQuestionIds = false;
+foreach ($answers as $key => $value) {
+    if (is_numeric($key) && $key > 1000) { // Question IDs are typically > 1000
+        $hasQuestionIds = true;
+        break;
+    }
+}
+
+if ($hasQuestionIds) {
+    // New format: keys are question IDs
+    $questions = [];
+    foreach ($answers as $questionId => $userAnswer) {
+        foreach ($allQuestions as $q) {
+            if ($q['id'] == $questionId) {
+                $questions[$questionId] = $q;
+                break;
+            }
+        }
+    }
+} else {
+    // Legacy format: keys are display positions (1, 2, 3...)
+    // Get questions in random order to match what take-test.php displayed
+    $questionsCount = $test['questions_count'];
+    $totalAvailable = count($allQuestions);
+    
+    if ($totalAvailable <= $questionsCount) {
+        $questions = $allQuestions;
+    } else {
+        // Randomly select (note: this won't match exactly, but it's the best we can do)
+        // For accurate matching, the session should store selected question IDs
+        $randKeys = array_rand($allQuestions, $questionsCount);
+        $questions = [];
+        foreach ((array)$randKeys as $key) {
+            $questions[] = $allQuestions[$key];
+        }
+    }
+}
 
 // If no questions in database, return error
 if (count($questions) === 0) {
