@@ -274,6 +274,7 @@ require_once 'includes/header.php';
             <div>
                 <h5 class="mb-0"><?php echo htmlspecialchars($test['title']); ?></h5>
                 <small class="opacity-75">
+                    <i class="bi bi-tag me-1"></i><?php echo htmlspecialchars($test['category']); ?> |
                     <i class="bi bi-list-task me-1"></i><?php echo count($questions); ?> Questions | 
                     <i class="bi bi-clock me-1"></i><?php echo $test['duration_minutes']; ?> Minutes |
                     <i class="bi bi-eye me-1"></i><?php echo number_format($test['views_count']); ?> Views
