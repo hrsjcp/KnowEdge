@@ -36,6 +36,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Get filter parameters
 $testId = $_GET['test_id'] ?? '';
 $search = $_GET['search'] ?? '';
+$page = max(1, intval($_GET['page'] ?? 1));
+$perPage = 50;
+$offset = ($page - 1) * $perPage;
 
 // Build query
 $where = ['1=1'];
@@ -53,13 +56,25 @@ if ($search) {
 
 $whereClause = implode(' AND ', $where);
 
-// Get questions with test info
+// Get total count for pagination
+$countStmt = $pdo->prepare("
+    SELECT COUNT(*) as total
+    FROM questions q
+    JOIN tests t ON q.test_id = t.id
+    WHERE $whereClause
+");
+$countStmt->execute($params);
+$totalQuestions = $countStmt->fetch()['total'];
+$totalPages = ceil($totalQuestions / $perPage);
+
+// Get questions with test info (paginated)
 $questionsStmt = $pdo->prepare("
     SELECT q.*, t.title as test_title, t.category
     FROM questions q
     JOIN tests t ON q.test_id = t.id
     WHERE $whereClause
     ORDER BY q.test_id, q.id
+    LIMIT $perPage OFFSET $offset
 ");
 $questionsStmt->execute($params);
 $questions = $questionsStmt->fetchAll();
@@ -110,7 +125,7 @@ $tests = $testsStmt->fetchAll();
 <!-- Questions Table -->
 <div class="admin-card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-question-circle me-2"></i>Questions (<?php echo count($questions); ?>)</span>
+        <span><i class="bi bi-question-circle me-2"></i>Questions (<?php echo $totalQuestions; ?> total)</span>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -172,6 +187,65 @@ $tests = $testsStmt->fetchAll();
         </div>
     </div>
 </div>
+
+<!-- Pagination -->
+<?php if ($totalPages > 1): ?>
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        <!-- Previous Button -->
+        <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>">
+            <a class="page-link" href="?page=<?php echo $page - 1; ?>&search=<?php echo urlencode($search); ?>&test_id=<?php echo $testId; ?>">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+        </li>
+        
+        <!-- Page Numbers -->
+        <?php
+        $startPage = max(1, $page - 2);
+        $endPage = min($totalPages, $page + 2);
+        
+        if ($startPage > 1): ?>
+            <li class="page-item">
+                <a class="page-link" href="?page=1&search=<?php echo urlencode($search); ?>&test_id=<?php echo $testId; ?>">1</a>
+            </li>
+            <?php if ($startPage > 2): ?>
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            <?php endif; ?>
+        <?php endif; ?>
+        
+        <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+            <li class="page-item <?php echo $i === $page ? 'active' : ''; ?>">
+                <a class="page-link" href="?page=<?php echo $i; ?>&search=<?php echo urlencode($search); ?>&test_id=<?php echo $testId; ?>">
+                    <?php echo $i; ?>
+                </a>
+            </li>
+        <?php endfor; ?>
+        
+        <?php if ($endPage < $totalPages): ?>
+            <?php if ($endPage < $totalPages - 1): ?>
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            <?php endif; ?>
+            <li class="page-item">
+                <a class="page-link" href="?page=<?php echo $totalPages; ?>&search=<?php echo urlencode($search); ?>&test_id=<?php echo $testId; ?>">
+                    <?php echo $totalPages; ?>
+                </a>
+            </li>
+        <?php endif; ?>
+        
+        <!-- Next Button -->
+        <li class="page-item <?php echo $page >= $totalPages ? 'disabled' : ''; ?>">
+            <a class="page-link" href="?page=<?php echo $page + 1; ?>&search=<?php echo urlencode($search); ?>&test_id=<?php echo $testId; ?>">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Pagination Info -->
+<div class="text-center text-muted mb-4">
+    Showing <?php echo $offset + 1; ?> to <?php echo min($offset + $perPage, $totalQuestions); ?> of <?php echo $totalQuestions; ?> questions
+</div>
+<?php endif; ?>
 
 <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
