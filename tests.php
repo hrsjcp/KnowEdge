@@ -26,6 +26,15 @@ if (isset($_GET['difficulty']) && !empty($_GET['difficulty'])) {
     $params[] = $_GET['difficulty'];
 }
 
+// Access type filter (Free/Premium)
+if (isset($_GET['access_type']) && !empty($_GET['access_type'])) {
+    if ($_GET['access_type'] === 'free') {
+        $where[] = 'is_premium = 0';
+    } elseif ($_GET['access_type'] === 'premium') {
+        $where[] = 'is_premium = 1';
+    }
+}
+
 // Search filter
 if (isset($_GET['search']) && !empty($_GET['search'])) {
     $where[] = '(title LIKE ? OR description LIKE ?)';
@@ -80,6 +89,7 @@ $currentCategory = $_GET['category'] ?? '';
 $currentDifficulty = $_GET['difficulty'] ?? '';
 $currentSearch = $_GET['search'] ?? '';
 $currentSort = $_GET['sort'] ?? '';
+$currentAccessType = $_GET['access_type'] ?? '';
 ?>
 
 <!-- Page Header -->
@@ -160,8 +170,18 @@ $currentSort = $_GET['sort'] ?? '';
                             </select>
                         </div>
 
+                        <!-- Access Type Filter -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Access Type</label>
+                            <select class="form-select" onchange="filterTests('access_type', this.value)">
+                                <option value="">All Tests</option>
+                                <option value="free" <?php echo $currentAccessType == 'free' ? 'selected' : ''; ?>>Free</option>
+                                <option value="premium" <?php echo $currentAccessType == 'premium' ? 'selected' : ''; ?>>Premium</option>
+                            </select>
+                        </div>
+
                         <!-- Active Filters Display -->
-                        <?php if ($currentCategory || $currentDifficulty || $currentSearch): ?>
+                        <?php if ($currentCategory || $currentDifficulty || $currentSearch || $currentAccessType): ?>
                             <div class="active-filters mb-3">
                                 <label class="form-label fw-semibold">Active Filters</label>
                                 <div class="d-flex flex-wrap gap-2">
@@ -174,13 +194,19 @@ $currentSort = $_GET['sort'] ?? '';
                                     <?php if ($currentCategory): ?>
                                         <span class="badge bg-primary">
                                             <?php echo htmlspecialchars($currentCategory); ?>
-                                            <a href="tests.php?difficulty=<?php echo urlencode($currentDifficulty); ?>" class="text-white ms-1">&times;</a>
+                                            <a href="tests.php?difficulty=<?php echo urlencode($currentDifficulty); ?>&access_type=<?php echo urlencode($currentAccessType); ?>" class="text-white ms-1">&times;</a>
                                         </span>
                                     <?php endif; ?>
                                     <?php if ($currentDifficulty): ?>
                                         <span class="badge bg-primary">
                                             <?php echo htmlspecialchars($currentDifficulty); ?>
-                                            <a href="tests.php?category=<?php echo urlencode($currentCategory); ?>" class="text-white ms-1">&times;</a>
+                                            <a href="tests.php?category=<?php echo urlencode($currentCategory); ?>&access_type=<?php echo urlencode($currentAccessType); ?>" class="text-white ms-1">&times;</a>
+                                        </span>
+                                    <?php endif; ?>
+                                    <?php if ($currentAccessType): ?>
+                                        <span class="badge bg-primary">
+                                            <?php echo $currentAccessType == 'free' ? 'Free' : 'Premium'; ?>
+                                            <a href="tests.php?category=<?php echo urlencode($currentCategory); ?>&difficulty=<?php echo urlencode($currentDifficulty); ?>" class="text-white ms-1">&times;</a>
                                         </span>
                                     <?php endif; ?>
                                     <a href="tests.php" class="badge bg-secondary text-decoration-none">Clear All</a>
