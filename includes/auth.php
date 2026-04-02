@@ -439,3 +439,115 @@ function requireLogin() {
         exit;
     }
 }
+
+/**
+ * Admin Authentication Functions
+ */
+
+/**
+ * Authenticate admin login
+ * 
+ * @param string $email Admin email
+ * @param string $password Admin password
+ * @return array ['success' => bool, 'message' => string]
+ */
+function loginAdmin($email, $password) {
+    // Static admin credentials (can be moved to database later)
+    $admin_email = 'admin@gmail.com';
+    $admin_password = 'admin@123';
+    
+    if ($email === $admin_email && $password === $admin_password) {
+        // Set admin session variables
+        $_SESSION['admin_id'] = 1;
+        $_SESSION['admin_email'] = $admin_email;
+        $_SESSION['admin_name'] = 'Administrator';
+        $_SESSION['admin_logged_in'] = true;
+        
+        return [
+            'success' => true, 
+            'message' => 'Admin login successful! Welcome back, Administrator!'
+        ];
+    }
+    
+    return ['success' => false, 'message' => 'Invalid admin credentials.'];
+}
+
+/**
+ * Check if admin is logged in
+ * 
+ * @return bool
+ */
+function isAdminLoggedIn() {
+    return isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true;
+}
+
+/**
+ * Logout admin
+ */
+function logoutAdmin() {
+    // Unset admin session variables
+    unset($_SESSION['admin_id']);
+    unset($_SESSION['admin_email']);
+    unset($_SESSION['admin_name']);
+    unset($_SESSION['admin_logged_in']);
+}
+
+/**
+ * Require admin login - redirect to admin login page if not logged in
+ */
+function requireAdminLogin() {
+    if (!isAdminLoggedIn()) {
+        $_SESSION['redirect_after_admin_login'] = $_SERVER['REQUEST_URI'];
+        header('Location: admin-login.php');
+        exit;
+    }
+}
+
+/**
+ * Get admin statistics
+ * 
+ * @return array
+ */
+function getAdminStats() {
+    try {
+        $pdo = getDbConnection();
+        
+        $stats = [];
+        
+        // Total users
+        $stmt = $pdo->query("SELECT COUNT(*) as total_users FROM users");
+        $stats['total_users'] = $stmt->fetch()['total_users'] ?? 0;
+        
+        // Total tests
+        $stmt = $pdo->query("SELECT COUNT(*) as total_tests FROM tests");
+        $stats['total_tests'] = $stmt->fetch()['total_tests'] ?? 0;
+        
+        // Total attempts
+        $stmt = $pdo->query("SELECT COUNT(*) as total_attempts FROM user_attempts");
+        $stats['total_attempts'] = $stmt->fetch()['total_attempts'] ?? 0;
+        
+        // Premium users
+        $stmt = $pdo->query("SELECT COUNT(*) as premium_users FROM users WHERE is_premium = 1");
+        $stats['premium_users'] = $stmt->fetch()['premium_users'] ?? 0;
+        
+        // Active tests
+        $stmt = $pdo->query("SELECT COUNT(*) as active_tests FROM tests WHERE is_active = 1");
+        $stats['active_tests'] = $stmt->fetch()['active_tests'] ?? 0;
+        
+        // Recent users (last 7 days)
+        $stmt = $pdo->query("SELECT COUNT(*) as recent_users FROM users WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)");
+        $stats['recent_users'] = $stmt->fetch()['recent_users'] ?? 0;
+        
+        return $stats;
+        
+    } catch (PDOException $e) {
+        return [
+            'total_users' => 0, 
+            'total_tests' => 0, 
+            'total_attempts' => 0,
+            'premium_users' => 0,
+            'active_tests' => 0,
+            'recent_users' => 0
+        ];
+    }
+}
