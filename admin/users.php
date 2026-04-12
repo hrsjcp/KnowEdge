@@ -114,7 +114,7 @@ $users = $usersStmt->fetchAll();
 <?php endif; ?>
 
 <!-- Filters -->
-<div class="admin-card mb-4">
+<div class="admin-card mb-4 pb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
             <div class="col-md-4">
@@ -184,7 +184,12 @@ $users = $usersStmt->fetchAll();
                                             <?php echo strtoupper(substr($user['full_name'] ?: $user['username'], 0, 1)); ?>
                                         </div>
                                         <div>
-                                            <div class="fw-semibold"><?php echo htmlspecialchars($user['full_name'] ?: $user['username']); ?></div>
+                                            <div class="fw-semibold">
+                                                <?php echo htmlspecialchars($user['full_name'] ?: $user['username']); ?>
+                                                <?php if ($user['is_premium']): ?>
+                                                    <i class="bi bi-star-fill text-warning ms-2" title="Premium Member"></i>
+                                                <?php endif; ?>
+                                            </div>
                                             <small class="text-muted">@<?php echo htmlspecialchars($user['username']); ?></small>
                                         </div>
                                     </div>
@@ -223,12 +228,26 @@ $users = $usersStmt->fetchAll();
                                 <td>
                                     <small><?php echo date('M j, Y', strtotime($user['created_at'])); ?></small>
                                 </td>
-                                <td>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" title="Delete" 
-                                            onclick="confirmDelete(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars(addslashes($user['username'])); ?>')">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
+<td>
+    <button type="button" class="btn btn-outline-danger btn-sm" title="Delete"
+            onclick="confirmDelete(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars(addslashes($user['username'])); ?>')">
+        <i class="bi bi-trash"></i>
+    </button>
+    <form method="POST" class="d-inline">
+        <input type="hidden" name="action" value="toggle_status">
+        <input type="hidden" name="user_id" value="<?php echo $user['id']; ?>">
+        <?php if ($user['is_active']): ?>
+            <button type="submit" class="btn btn-outline-warning btn-sm" title="Suspend User">
+                <i class="bi bi-pause-circle"></i> Suspend
+            </button>
+        <?php else: ?>
+            <button type="submit" class="btn btn-outline-success btn-sm" title="Activate User">
+                <i class="bi bi-play-circle"></i> Activate
+            </button>
+        <?php endif; ?>
+    </form>
+</td>
+</td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

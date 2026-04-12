@@ -118,7 +118,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
 <?php endif; ?>
 
 <!-- Filters -->
-<div class="admin-card mb-4">
+<div class="admin-card mb-4 pb-4">
     <div class="card-body">
         <form method="GET" class="row g-3">
             <div class="col-md-3">
