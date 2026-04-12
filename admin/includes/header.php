@@ -107,6 +107,8 @@ $adminStats = getAdminStats();
         .admin-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
         }
         
         /* Top Navbar */
@@ -228,10 +230,19 @@ $adminStats = getAdminStats();
             
             .admin-content {
                 margin-left: 0;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
             
             .sidebar-toggle {
                 display: block !important;
+            }
+        }
+        
+        /* Tablet adjustments */
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            .admin-content {
+                padding-right: 1rem;
             }
         }
         
