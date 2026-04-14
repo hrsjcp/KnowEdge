@@ -49,9 +49,12 @@ $stats = $statsStmt->fetch();
                     <a href="tests.php" class="btn btn-primary btn-lg px-4">
                         <i class="bi bi-play-circle me-2"></i>Start Testing
                     </a>
-                    <a href="about.php" class="btn btn-outline-primary btn-lg px-4">
-                        <i class="bi bi-info-circle me-2"></i>Learn More
+                    <a href="learning.php" class="btn btn-secondary btn-lg px-4">
+                        <i class="bi bi-play-circle me-2"></i>Start Learning
                     </a>
+                    <!-- <a href="about.php" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="bi bi-info-circle me-2"></i>Learn More
+                    </a> -->
                 </div>
             </div>
             <div class="col-lg-6 d-none d-lg-block">
@@ -220,6 +223,9 @@ $stats = $statsStmt->fetch();
         <p class="lead mb-4">Join thousands of learners who are already testing and improving their knowledge.</p>
         <a href="tests.php" class="btn btn-light btn-lg px-5">
             <i class="bi bi-rocket-takeoff me-2"></i>Explore All Tests
+        </a>
+        <a href="learning.php" class="btn btn-light btn-lg px-5">
+            <i class="bi bi-rocket-takeoff me-2"></i>Explore Learnings
         </a>
     </div>
 </section>
