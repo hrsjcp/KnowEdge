@@ -87,17 +87,22 @@ function loginUser($username_email, $password) {
     try {
         $pdo = getDbConnection();
         
-        // Find user by username or email
+// First check if user exists regardless of active status
         $stmt = $pdo->prepare("
-            SELECT id, username, email, password_hash, full_name, avatar_url, is_active 
-            FROM users 
-            WHERE (username = ? OR email = ?) AND is_active = 1
+            SELECT id, username, email, password_hash, full_name, avatar_url, is_active
+            FROM users
+            WHERE username = ? OR email = ?
         ");
         $stmt->execute([$username_email, $username_email]);
         $user = $stmt->fetch();
-        
+
         if (!$user) {
             return ['success' => false, 'message' => 'User not found. Please check your credentials.'];
+        }
+
+        // Check if user is active
+        if (!$user['is_active']) {
+            return ['success' => false, 'message' => 'Your account is not active. Please contact admin at admin@gmail.com.'];
         }
         
         // Verify password
