@@ -144,7 +144,7 @@ $stats = $statsStmt->fetch();
 <section class="categories-section py-5 bg-light">
     <div class="container">
         <h2 class="section-title fw-bold text-center mb-4">
-            <i class="bi bi-grid-3x3-gap me-2"></i>Browse by Category
+            <i class="bi bi-grid-3x3-gap me-2"></i>Browse by Category - Tests
         </h2>
         <div class="row g-3">
             <?php foreach ($categories as $category): ?>
@@ -168,7 +168,7 @@ $stats = $statsStmt->fetch();
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="section-title fw-bold">
-                <i class="bi bi-clock-history me-2"></i>Recently Added
+                <i class="bi bi-clock-history me-2"></i>Recently Added - Tests
             </h2>
             <a href="tests.php?sort=newest" class="btn btn-outline-primary">
                 View All <i class="bi bi-arrow-right ms-1"></i>

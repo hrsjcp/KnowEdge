@@ -69,7 +69,8 @@ $totalPages = ceil($totalQuestions / $perPage);
 
 // Get questions with test info (paginated)
 $questionsStmt = $pdo->prepare("
-    SELECT q.*, t.title as test_title, t.category
+    SELECT q.*, t.title as test_title, t.category,
+           CONCAT_WS(', ', q.option_a, q.option_b, q.option_c, q.option_d) as options
     FROM questions q
     JOIN tests t ON q.test_id = t.id
     WHERE $whereClause
@@ -161,18 +162,18 @@ $tests = $testsStmt->fetchAll();
                                         <?php echo strlen($question['question_text']) > 100 ? '...' : ''; ?>
                                     </div>
                                 </td>
-                                <td>
-                                    <small>
-                                        <?php 
-                                        $options = json_decode($question['options'], true);
-                                        if ($options) {
-                                            echo count($options) . ' options';
-                                        } else {
-                                            echo 'N/A';
-                                        }
-                                        ?>
-                                    </small>
-                                </td>
+<td>
+    <small>
+        <?php
+        $options = $question['options'] ?? '';
+        if ($options) {
+            echo '4 options';
+        } else {
+            echo 'N/A';
+        }
+        ?>
+    </small>
+</td>
                                 <td>
                                     <button type="button" class="btn btn-outline-danger btn-sm" title="Delete" 
                                             onclick="confirmDelete(<?php echo $question['id']; ?>)">

@@ -271,7 +271,8 @@ $users = $usersStmt->fetchAll();
                                     </span>
                                 </td>
                                 <td>
-                                    <?php echo $attempt['correct_answers']; ?>/<?php echo $attempt['total_questions']; ?>
+                                    <?php $totalQuestions = $attempt['correct_answers'] + $attempt['incorrect_answers'] + $attempt['unanswered']; ?>
+                                    <?php echo $attempt['correct_answers']; ?>/<?php echo $totalQuestions; ?>
                                 </td>
                                 <td>
                                     <?php if ($attempt['passed']): ?>

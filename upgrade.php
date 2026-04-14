@@ -17,34 +17,23 @@ $upiId = '9978631123@upi'; // UPI ID for receiving payments
 $payeeName = 'KnowEdge';
 $paymentNote = 'KnowEdge Premium Subscription';
 
-// Handle premium upgrade with payment verification
+// Handle premium upgrade request
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$premiumUser) {
     $transactionId = $_POST['transaction_id'] ?? '';
     $paymentMethod = $_POST['payment_method'] ?? '';
-    
+
     if (empty($transactionId)) {
         $error = "Please enter a valid transaction ID.";
     } else {
-        // In production, you would verify the transaction with the payment gateway
-        // For demo purposes, we'll accept any non-empty transaction ID
         $pdo = getDBConnection();
-        
-        // Set subscription for 30 days from now
-        $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
-        
-        // Update user's premium status
-        $stmt = $pdo->prepare("UPDATE users SET is_premium = 1, subscription_expires_at = ? WHERE id = ?");
-        $stmt->execute([$expiresAt, $userId]);
-        
-        // Record subscription history
-        $stmt = $pdo->prepare("INSERT INTO subscription_history (user_id, expires_at, amount, status, started_at) VALUES (?, ?, ?, 'active', NOW())");
-        $stmt->execute([$userId, $expiresAt, $paymentAmount]);
-        
-        // Refresh session
-        refreshPremiumStatus();
-        
-        $success = "Payment verified successfully! You are now a Premium member.";
-        $premiumUser = true;
+
+        // Store the premium request in the database
+        $stmt = $pdo->prepare("INSERT INTO premium_requests (user_id, transaction_id, payment_method, amount, currency) VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$userId, $transactionId, $paymentMethod, $paymentAmount, $paymentCurrency]);
+
+        $success = "Thank you for your payment! Admin will check and verify your transaction within 24 hours. You will receive an update soon.";
+        // Automatically navigate to Verify section after successful submission
+        echo '<script>showVerificationStep();</script>';
     }
 }
 
@@ -416,6 +405,11 @@ document.getElementById('verificationForm')?.addEventListener('submit', function
         return false;
     }
 });
+
+// Function to show verification step (can be called from PHP)
+function showVerificationStepFromPHP() {
+    showVerificationStep();
+}
 </script>
 
 <?php include 'includes/footer.php'; ?>
