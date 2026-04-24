@@ -243,7 +243,7 @@ $currentAccessType = $_GET['access_type'] ?? '';
                             <div class="col-md-6 col-lg-4">
                                 <div class="card test-card h-100 shadow-sm hover-shadow <?php echo !empty($test['is_premium']) ? 'border-warning' : ''; ?>">
                                     <div class="position-relative">
-                                        <img src="<?php echo htmlspecialchars($test['image_url']); ?>" 
+                                        <img src="assets/images/tests/<?php echo htmlspecialchars($test['image_url']); ?>" 
                                              class="card-img-top" alt="<?php echo htmlspecialchars($test['title']); ?>" 
                                              style="height: 160px; object-fit: cover;">
                                         <?php if (!empty($test['is_premium'])): ?>

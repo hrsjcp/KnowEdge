@@ -36,18 +36,19 @@ if (!$test) {
     exit;
 }
 
+// Require login to submit any test (free or premium)
+if (!isLoggedIn()) {
+    echo json_encode(['success' => false, 'error' => 'You must be logged in to submit a test.']);
+    exit;
+}
+
 // Check if this is a premium test and user has access
 $isPremiumTest = !empty($test['is_premium']);
 $isPremiumUser = isPremiumUser();
-$isLoggedIn = isLoggedIn();
 
 // If test is premium and user doesn't have access, deny submission
 if ($isPremiumTest && !$isPremiumUser) {
-    if (!$isLoggedIn) {
-        echo json_encode(['success' => false, 'error' => 'You must be logged in to submit this test.']);
-    } else {
-        echo json_encode(['success' => false, 'error' => 'This is a premium test. Please upgrade to premium to submit.']);
-    }
+    echo json_encode(['success' => false, 'error' => 'This is a premium test. Please upgrade to premium to submit.']);
     exit;
 }
 

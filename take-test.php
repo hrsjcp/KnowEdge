@@ -34,23 +34,22 @@ if (!$test) {
     exit;
 }
 
+// Require login to start any test (free or premium)
+if (!isLoggedIn()) {
+    $_SESSION['redirect_after_login'] = 'take-test.php?id=' . $testId;
+    header('Location: login.php');
+    exit;
+}
+
 // Check if this is a premium test and user has access
 $isPremiumTest = !empty($test['is_premium']);
 $isPremiumUser = isPremiumUser();
-$isLoggedIn = isLoggedIn();
 
 // If test is premium and user doesn't have access, redirect
 if ($isPremiumTest && !$isPremiumUser) {
-    if (!$isLoggedIn) {
-        // User not logged in, redirect to login
-        $_SESSION['redirect_after_login'] = 'take-test.php?id=' . $testId;
-        header('Location: login.php');
-        exit;
-    } else {
-        // User is logged in but not premium
-        header('Location: upgrade.php');
-        exit;
-    }
+    // User is logged in but not premium
+    header('Location: upgrade.php');
+    exit;
 }
 
 // Increment view count when user starts the test
