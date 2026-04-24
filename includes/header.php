@@ -42,12 +42,17 @@ require_once __DIR__ . '/auth.php';
                             <i class="bi bi-house-door me-1"></i> Home
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'tests.php' ? 'active' : ''; ?>" href="tests.php">
-                            <i class="bi bi-list-check me-1"></i> All Tests
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
+<li class="nav-item">
+    <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'tests.php' ? 'active' : ''; ?>" href="tests.php">
+        <i class="bi bi-list-check me-1"></i> All Tests
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'learning.php' ? 'active' : ''; ?>" href="learning.php">
+        <i class="bi bi-book me-1"></i> Learning
+    </a>
+</li>
+<li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-folder me-1"></i> Categories
                         </a>
