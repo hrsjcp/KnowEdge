@@ -58,6 +58,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageType = 'danger';
         }
     }
+    
+    if ($action === 'add') {
+        $title = trim($_POST['title'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $category = trim($_POST['category'] ?? '');
+        $durationMinutes = intval($_POST['duration_minutes'] ?? 30);
+        $difficultyLevel = $_POST['difficulty_level'] ?? 'Intermediate';
+        $questionsCount = intval($_POST['questions_count'] ?? 10);
+        $passingScore = intval($_POST['passing_score'] ?? 60);
+        $imageUrl = trim($_POST['image_url'] ?? '');
+        $isActive = isset($_POST['is_active']) ? 1 : 0;
+        $isPremium = isset($_POST['is_premium']) ? 1 : 0;
+        $isTrending = isset($_POST['is_trending']) ? 1 : 0;
+        
+        if (empty($title)) {
+            $message = 'Test title is required.';
+            $messageType = 'danger';
+        } elseif (empty($category)) {
+            $message = 'Category is required.';
+            $messageType = 'danger';
+        } else {
+            try {
+                $stmt = $pdo->prepare("
+                    INSERT INTO tests 
+                    (title, description, category, duration_minutes, difficulty_level, questions_count, passing_score, image_url, is_active, is_premium, is_trending) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ");
+                $stmt->execute([
+                    $title, $description, $category, $durationMinutes, $difficultyLevel,
+                    $questionsCount, $passingScore, $imageUrl, $isActive, $isPremium, $isTrending
+                ]);
+                $message = 'Test added successfully!';
+                $messageType = 'success';
+            } catch (PDOException $e) {
+                $message = 'Failed to add test: ' . $e->getMessage();
+                $messageType = 'danger';
+            }
+        }
+    }
 }
 
 // Get filter parameters
@@ -158,6 +197,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
 <div class="admin-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-list-check me-2"></i>Tests (<?php echo count($tests); ?>)</span>
+        <button type="button" class="btn btn-admin btn-sm" data-bs-toggle="modal" data-bs-target="#addTestModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Test
+        </button>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -244,6 +286,79 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                     <?php endif; ?>
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Test Modal -->
+<div class="modal fade" id="addTestModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="tests.php">
+                <input type="hidden" name="action" value="add">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-lg me-2"></i>Add New Test</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Test Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="title" required placeholder="Enter test title...">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="Enter test description..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="category" required placeholder="e.g. Programming, Web Development...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Difficulty Level</label>
+                            <select class="form-select" name="difficulty_level">
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate" selected>Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Duration (minutes)</label>
+                            <input type="number" class="form-control" name="duration_minutes" value="30" min="1" max="300">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Questions Count</label>
+                            <input type="number" class="form-control" name="questions_count" value="10" min="1" max="500">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Passing Score (%)</label>
+                            <input type="number" class="form-control" name="passing_score" value="60" min="1" max="100">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" class="form-control" name="image_url" value="default_test.jpg" placeholder="e.g. default_test.jpg or https://example.com/image.jpg">
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" checked>
+                                <label class="form-check-label" for="isActive">Active</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="is_premium" id="isPremium" value="1">
+                                <label class="form-check-label" for="isPremium">Premium</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="is_trending" id="isTrending" value="1">
+                                <label class="form-check-label" for="isTrending">Trending</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-admin"><i class="bi bi-plus-lg me-1"></i>Add Test</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

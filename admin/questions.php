@@ -31,6 +31,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageType = 'danger';
         }
     }
+    
+    if ($action === 'add') {
+        $testIdPost = intval($_POST['test_id'] ?? 0);
+        $questionText = trim($_POST['question_text'] ?? '');
+        $optionA = trim($_POST['option_a'] ?? '');
+        $optionB = trim($_POST['option_b'] ?? '');
+        $optionC = trim($_POST['option_c'] ?? '');
+        $optionD = trim($_POST['option_d'] ?? '');
+        $correctOption = $_POST['correct_option'] ?? '';
+        $explanation = trim($_POST['explanation'] ?? '');
+        $marks = intval($_POST['marks'] ?? 1);
+        $negativeMarks = floatval($_POST['negative_marks'] ?? 0.0);
+        $orderNum = intval($_POST['order_num'] ?? 0);
+        
+        if ($testIdPost <= 0) {
+            $message = 'Please select a test.';
+            $messageType = 'danger';
+        } elseif (empty($questionText)) {
+            $message = 'Question text is required.';
+            $messageType = 'danger';
+        } elseif (empty($optionA) || empty($optionB) || empty($optionC) || empty($optionD)) {
+            $message = 'All four options are required.';
+            $messageType = 'danger';
+        } elseif (!in_array($correctOption, ['A', 'B', 'C', 'D'])) {
+            $message = 'Please select the correct option.';
+            $messageType = 'danger';
+        } else {
+            try {
+                $stmt = $pdo->prepare("
+                    INSERT INTO questions 
+                    (test_id, question_text, option_a, option_b, option_c, option_d, correct_option, explanation, marks, negative_marks, order_num) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ");
+                $stmt->execute([
+                    $testIdPost, $questionText, $optionA, $optionB, $optionC, $optionD,
+                    $correctOption, $explanation, $marks, $negativeMarks, $orderNum
+                ]);
+                $message = 'Question added successfully!';
+                $messageType = 'success';
+            } catch (PDOException $e) {
+                $message = 'Failed to add question: ' . $e->getMessage();
+                $messageType = 'danger';
+            }
+        }
+    }
 }
 
 // Get filter parameters
@@ -127,6 +172,9 @@ $tests = $testsStmt->fetchAll();
 <div class="admin-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-question-circle me-2"></i>Questions (<?php echo $totalQuestions; ?> total)</span>
+        <button type="button" class="btn btn-admin btn-sm" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Question
+        </button>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -247,6 +295,86 @@ $tests = $testsStmt->fetchAll();
     Showing <?php echo $offset + 1; ?> to <?php echo min($offset + $perPage, $totalQuestions); ?> of <?php echo $totalQuestions; ?> questions
 </div>
 <?php endif; ?>
+
+<!-- Add Question Modal -->
+<div class="modal fade" id="addQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="questions.php">
+                <input type="hidden" name="action" value="add">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-lg me-2"></i>Add New Question</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Test <span class="text-danger">*</span></label>
+                            <select class="form-select" name="test_id" required>
+                                <option value="">-- Select Test --</option>
+                                <?php foreach ($tests as $test): ?>
+                                    <option value="<?php echo $test['id']; ?>">
+                                        <?php echo htmlspecialchars(substr($test['title'], 0, 60)); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Question Text <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="question_text" rows="3" required placeholder="Enter the question..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option A <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="option_a" required placeholder="Option A...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option B <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="option_b" required placeholder="Option B...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option C <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="option_c" required placeholder="Option C...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Option D <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="option_d" required placeholder="Option D...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Correct Option <span class="text-danger">*</span></label>
+                            <select class="form-select" name="correct_option" required>
+                                <option value="">-- Select --</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Marks</label>
+                            <input type="number" class="form-control" name="marks" value="1" min="1" max="100">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Explanation</label>
+                            <textarea class="form-control" name="explanation" rows="2" placeholder="Enter explanation for the correct answer..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Negative Marks</label>
+                            <input type="number" class="form-control" name="negative_marks" value="0" min="0" max="100" step="0.1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Order Number</label>
+                            <input type="number" class="form-control" name="order_num" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-admin"><i class="bi bi-plus-lg me-1"></i>Add Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
