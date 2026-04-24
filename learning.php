@@ -19,18 +19,31 @@ $perPage = 12;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 $offset = ($page - 1) * $perPage;
 
+// Get active filter values
+$currentCategory = isset($_GET['category']) ? trim($_GET['category']) : '';
+
+// Build query conditions
+$whereConditions = "is_active = 1";
+$params = [];
+
+if ($currentCategory) {
+    $whereConditions .= " AND category = ?";
+    $params[] = $currentCategory;
+}
+
 // Fetch learning_path
 $technologiesStmt = $pdo->prepare("
     SELECT * FROM learning_path 
-    WHERE is_active = 1 
+    WHERE $whereConditions 
     ORDER BY category, title 
     LIMIT ? OFFSET ?
 ");
-$technologiesStmt->execute([$perPage, $offset]);
+$technologiesStmt->execute(array_merge($params, [$perPage, $offset]));
 $learning_path = $technologiesStmt->fetchAll();
 
 // Get total count for pagination
-$countStmt = $pdo->query("SELECT COUNT(*) as total FROM learning_path WHERE is_active = 1");
+$countStmt = $pdo->prepare("SELECT COUNT(*) as total FROM learning_path WHERE $whereConditions");
+$countStmt->execute($params);
 $totalTechnologies = $countStmt->fetch()['total'];
 $totalPages = ceil($totalTechnologies / $perPage);
 ?>
@@ -81,7 +94,7 @@ $totalPages = ceil($totalTechnologies / $perPage);
                             <select class="form-select" onchange="filterTechnologies('category', this.value)">
                                 <option value="">All Categories</option>
                                 <?php foreach ($allCategories as $cat): ?>
-                                    <option value="<?php echo htmlspecialchars($cat['category']); ?>">
+                                    <option value="<?php echo htmlspecialchars($cat['category']); ?>" <?php echo $currentCategory === $cat['category'] ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars($cat['category']); ?>
                                     </option>
                                 <?php endforeach; ?>

@@ -216,21 +216,16 @@ $relatedTests = $relatedStmt->fetchAll();
                     <div class="card-body text-center py-4">
                         <h5 class="card-title fw-bold mb-3">Ready to test your knowledge?</h5>
                         <p class="text-muted mb-4">You have <?php echo $test['duration_minutes']; ?> minutes to complete <?php echo $test['questions_count']; ?> questions.</p>
-                        <?php if ($canAccessTest): ?>
+                        <?php if (!$isLoggedIn): ?>
+                            <div class="alert alert-info d-inline-block" role="alert">
+                                <i class="bi bi-person-lock me-2"></i>Please 
+                                <a href="login.php?redirect=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>" class="alert-link">login</a> 
+                                to start this test.
+                            </div>
+                        <?php elseif ($canAccessTest): ?>
                             <button class="btn btn-primary btn-lg px-5" onclick="startTest(<?php echo $test['id']; ?>)">
                                 <i class="bi bi-play-circle me-2"></i>Start Test Now
                             </button>
-                        <?php elseif (!$isLoggedIn): ?>
-                            <div class="alert alert-warning d-inline-block" role="alert">
-                                <i class="bi bi-lock me-2"></i>This is a premium test. Please 
-                                <a href="login.php?redirect=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>" class="alert-link">login</a> 
-                                with a premium account to start.
-                            </div>
-                            <div class="mt-3">
-                                <a href="upgrade.php" class="btn btn-warning btn-lg px-5">
-                                    <i class="bi bi-star-fill me-2"></i>Upgrade to Premium
-                                </a>
-                            </div>
                         <?php else: ?>
                             <div class="alert alert-warning d-inline-block" role="alert">
                                 <i class="bi bi-lock me-2"></i>This is a premium test. Upgrade to premium to access.
