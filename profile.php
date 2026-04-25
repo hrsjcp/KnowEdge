@@ -445,7 +445,7 @@ include 'includes/header.php';
                                     <?php foreach ($stats['recent_attempts'] as $attempt): ?>
                                         <tr>
                                             <td>
-                                                <a href="test-details.php?id=<?php echo $attempt['test_id']; ?>" class="text-decoration-none fw-semibold">
+                                                <a href="test-result.php?attemptId=<?php echo (int)$attempt['id']; ?>" class="text-decoration-none fw-semibold">
                                                     <?php echo htmlspecialchars($attempt['title']); ?>
                                                 </a>
                                             </td>
