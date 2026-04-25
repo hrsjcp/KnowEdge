@@ -5,7 +5,7 @@ require_once 'includes/header.php';
 require_once 'config/database.php';
 $pdo = getDbConnection();
 
-// Get statistics
+// Get test statistics
 $statsStmt = $pdo->query("
     SELECT 
         COUNT(*) as total_tests,
@@ -16,6 +16,17 @@ $statsStmt = $pdo->query("
     WHERE is_active = 1
 ");
 $stats = $statsStmt->fetch();
+
+// Get learning statistics
+$learningStatsStmt = $pdo->query("
+    SELECT
+        COUNT(*) as total_learnings,
+        COUNT(DISTINCT category) as total_learning_categories,
+        SUM(views_count) as total_learning_views
+    FROM learning_path
+    WHERE is_active = 1
+");
+$learningStats = $learningStatsStmt->fetch();
 ?>
 
 <!-- Page Header -->
@@ -30,7 +41,7 @@ $stats = $statsStmt->fetch();
         <h1 class="display-5 fw-bold mb-2">
             <i class="bi bi-info-circle me-2"></i>About KnowEdge
         </h1>
-        <p class="lead text-muted mb-0">Empowering learners through comprehensive skill assessment</p>
+        <p class="lead text-muted mb-0">Empowering learners through guided learning and practical skill assessment</p>
     </div>
 </section>
 
@@ -45,17 +56,17 @@ $stats = $statsStmt->fetch();
             <div class="col-lg-6">
                 <h2 class="fw-bold mb-4">Our Mission</h2>
                 <p class="lead text-muted mb-4">
-                    KnowEdge is dedicated to providing accessible, high-quality skill assessment tools 
-                    that help individuals measure their knowledge and identify areas for improvement.
+                    KnowEdge is dedicated to providing accessible, high-quality learning resources and
+                    skill assessments that help individuals build knowledge and improve with confidence.
                 </p>
                 <p class="text-muted mb-4">
-                    We believe that everyone deserves the opportunity to validate their skills and 
-                    knowledge. Our platform offers a wide range of tests across various categories, 
-                    from programming and web development to data science and cloud computing.
+                    We believe that everyone deserves the opportunity to learn deeply and validate
+                    what they know. Our platform combines structured learning paths with tests
+                    across categories like programming, web development, data science, and cloud.
                 </p>
                 <p class="text-muted">
-                    Whether you're a beginner looking to test your fundamentals or an experienced 
-                    professional seeking to validate your expertise, KnowEdge has something for everyone.
+                    Whether you're a beginner building fundamentals or an experienced professional
+                    validating expertise, KnowEdge supports every stage of your learning journey.
                 </p>
             </div>
         </div>
@@ -74,10 +85,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-collection text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Diverse Test Library</h4>
+                    <h4 class="card-title">Learning + Tests in One Place</h4>
                     <p class="card-text text-muted">
-                        Access a wide variety of tests across multiple categories including Programming, 
-                        Web Development, Data Science, Cloud Computing, and more.
+                        Build concepts through curated learning paths, then validate your understanding
+                        using category-based tests in one seamless flow.
                     </p>
                 </div>
             </div>
@@ -86,10 +97,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-speedometer2 text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Instant Results</h4>
+                    <h4 class="card-title">Guided Learning Experience</h4>
                     <p class="card-text text-muted">
-                        Get immediate feedback on your performance with detailed score breakdowns 
-                        and explanations to help you understand your strengths and weaknesses.
+                        Explore concise Q&A-style learning modules designed to make complex topics
+                        easier to understand and revise quickly.
                     </p>
                 </div>
             </div>
@@ -98,10 +109,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-graph-up-arrow text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Track Progress</h4>
+                    <h4 class="card-title">Instant Test Feedback</h4>
                     <p class="card-text text-muted">
-                        Monitor your learning journey over time with comprehensive analytics 
-                        and progress tracking features.
+                        Get immediate results with score visibility and key performance signals
+                        to identify strengths and areas for improvement.
                     </p>
                 </div>
             </div>
@@ -110,10 +121,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-shield-check text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Quality Content</h4>
+                    <h4 class="card-title">Track Progress</h4>
                     <p class="card-text text-muted">
-                        All our tests are carefully crafted by industry experts to ensure 
-                        accuracy, relevance, and alignment with current industry standards.
+                        Follow your growth over time with both learning engagement and test
+                        performance trends.
                     </p>
                 </div>
             </div>
@@ -122,10 +133,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-phone text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Mobile Friendly</h4>
+                    <h4 class="card-title">Quality Content</h4>
                     <p class="card-text text-muted">
-                        Take tests anytime, anywhere. Our platform is fully responsive and 
-                        works seamlessly on desktops, tablets, and mobile devices.
+                        Our learning topics and tests are curated to stay practical, relevant,
+                        and aligned with real-world skill needs.
                     </p>
                 </div>
             </div>
@@ -134,10 +145,10 @@ $stats = $statsStmt->fetch();
                     <div class="feature-icon mb-3">
                         <i class="bi bi-people text-primary fs-1"></i>
                     </div>
-                    <h4 class="card-title">Community Driven</h4>
+                    <h4 class="card-title">Mobile Friendly</h4>
                     <p class="card-text text-muted">
-                        Join a growing community of learners. Compare your scores, 
-                        challenge friends, and learn together.
+                        Learn and test anytime, anywhere. The platform is responsive and works
+                        smoothly on desktop, tablet, and mobile.
                     </p>
                 </div>
             </div>
@@ -160,8 +171,8 @@ $stats = $statsStmt->fetch();
             </div>
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card p-4">
-                    <h2 class="display-4 fw-bold text-primary"><?php echo number_format($stats['total_categories']); ?></h2>
-                    <p class="text-muted mb-0">Categories</p>
+                    <h2 class="display-4 fw-bold text-primary"><?php echo number_format($learningStats['total_learnings'] ?? 0); ?></h2>
+                    <p class="text-muted mb-0">Total Learnings</p>
                 </div>
             </div>
             <div class="col-md-3 col-sm-6">
@@ -172,8 +183,8 @@ $stats = $statsStmt->fetch();
             </div>
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card p-4">
-                    <h2 class="display-4 fw-bold text-primary"><?php echo number_format($stats['avg_score'], 1); ?>%</h2>
-                    <p class="text-muted mb-0">Average Score</p>
+                    <h2 class="display-4 fw-bold text-primary"><?php echo number_format($learningStats['total_learning_views'] ?? 0); ?></h2>
+                    <p class="text-muted mb-0">Learning Views</p>
                 </div>
             </div>
         </div>
