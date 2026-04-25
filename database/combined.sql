@@ -151,18 +151,18 @@ CREATE TABLE questions (
 
 -- Insert sample data for testing
 INSERT INTO tests (title, description, category, duration_minutes, difficulty_level, questions_count, passing_score, image_url, is_trending, views_count, attempts_count, avg_score) VALUES
-('JavaScript Fundamentals Test', 'Test your knowledge of JavaScript basics including variables, data types, operators, control structures, and functions.', 'Programming', 30, 'Beginner', 20, 60, 'https://via.placeholder.com/300x200/007bff/ffffff?text=JavaScript', TRUE, 0, 0, 0),
-('Python Advanced Concepts', 'Deep dive into Python advanced topics like decorators, generators, context managers, and metaclasses.', 'Programming', 45, 'Advanced', 25, 70, 'https://via.placeholder.com/300x200/28a745/ffffff?text=Python', TRUE, 0, 0, 0),
-('SQL Database Mastery', 'Comprehensive test on SQL queries, joins, subqueries, indexes, and database optimization techniques.', 'Database', 40, 'Intermediate', 30, 65, 'https://via.placeholder.com/300x200/dc3545/ffffff?text=SQL', TRUE, 0, 0, 0),
-('HTML5 & CSS3 Essentials', 'Test your skills in modern HTML5 semantic elements and CSS3 features including flexbox and grid layouts.', 'Web Development', 25, 'Beginner', 20, 60, 'https://via.placeholder.com/300x200/fd7e14/ffffff?text=HTML+CSS', FALSE, 0, 0, 0),
-('React.js Components', 'Evaluate your understanding of React components, hooks, state management, and lifecycle methods.', 'Web Development', 35, 'Intermediate', 20, 65, 'https://via.placeholder.com/300x200/6f42c1/ffffff?text=React', TRUE, 0, 0, 0),
-('Node.js Backend Development', 'Test your Node.js skills including Express.js, middleware, REST APIs, and authentication.', 'Programming', 45, 'Advanced', 25, 70, 'https://via.placeholder.com/300x200/20c997/ffffff?text=Node.js', FALSE, 0, 0, 0),
-('Data Structures & Algorithms', 'Comprehensive test on arrays, linked lists, trees, graphs, sorting, and searching algorithms.', 'Computer Science', 60, 'Advanced', 30, 60, 'https://via.placeholder.com/300x200/17a2b8/ffffff?text=DSA', TRUE, 0, 0, 0),
-('PHP Web Development', 'Test your PHP knowledge including OOP, MySQL integration, sessions, and security best practices.', 'Programming', 35, 'Intermediate', 25, 65, 'https://via.placeholder.com/300x200/6c757d/ffffff?text=PHP', FALSE, 0, 0, 0),
-('AWS Cloud Fundamentals', 'Introduction to AWS services including EC2, S3, Lambda, and basic cloud architecture concepts.', 'Cloud Computing', 30, 'Beginner', 20, 60, 'https://via.placeholder.com/300x200/ff9900/ffffff?text=AWS', TRUE, 0, 0, 0),
-('Cybersecurity Basics', 'Test your knowledge of security fundamentals, encryption, authentication, and common vulnerabilities.', 'Security', 30, 'Intermediate', 20, 70, 'https://via.placeholder.com/300x200/343a40/ffffff?text=Security', FALSE, 0, 0, 0),
-('Machine Learning Intro', 'Basic concepts of machine learning including supervised/unsupervised learning and neural networks.', 'Data Science', 45, 'Intermediate', 25, 65, 'https://via.placeholder.com/300x200/e83e8c/ffffff?text=ML', TRUE, 0, 0, 0),
-('DevOps Practices', 'Test your understanding of CI/CD, Docker, Kubernetes, and infrastructure as code.', 'DevOps', 40, 'Advanced', 25, 70, 'https://via.placeholder.com/300x200/007bff/ffffff?text=DevOps', FALSE, 0, 0, 0);
+('JavaScript Fundamentals Test', 'Test your knowledge of JavaScript basics including variables, data types, operators, control structures, and functions.', 'Programming', 30, 'Beginner', 20, 60, 'default_test.jpg', TRUE, 0, 0, 0),
+('Python Advanced Concepts', 'Deep dive into Python advanced topics like decorators, generators, context managers, and metaclasses.', 'Programming', 45, 'Advanced', 25, 70, 'default_test.jpg', TRUE, 0, 0, 0),
+('SQL Database Mastery', 'Comprehensive test on SQL queries, joins, subqueries, indexes, and database optimization techniques.', 'Database', 40, 'Intermediate', 30, 65, 'default_test.jpg', TRUE, 0, 0, 0),
+('HTML5 & CSS3 Essentials', 'Test your skills in modern HTML5 semantic elements and CSS3 features including flexbox and grid layouts.', 'Web Development', 25, 'Beginner', 20, 60, 'default_test.jpg', FALSE, 0, 0, 0),
+('React.js Components', 'Evaluate your understanding of React components, hooks, state management, and lifecycle methods.', 'Web Development', 35, 'Intermediate', 20, 65, 'default_test.jpg', TRUE, 0, 0, 0),
+('Node.js Backend Development', 'Test your Node.js skills including Express.js, middleware, REST APIs, and authentication.', 'Programming', 45, 'Advanced', 25, 70, 'default_test.jpg', FALSE, 0, 0, 0),
+('Data Structures & Algorithms', 'Comprehensive test on arrays, linked lists, trees, graphs, sorting, and searching algorithms.', 'Computer Science', 60, 'Advanced', 30, 60, 'default_test.jpg', TRUE, 0, 0, 0),
+('PHP Web Development', 'Test your PHP knowledge including OOP, MySQL integration, sessions, and security best practices.', 'Programming', 35, 'Intermediate', 25, 65, 'default_test.jpg', FALSE, 0, 0, 0),
+('AWS Cloud Fundamentals', 'Introduction to AWS services including EC2, S3, Lambda, and basic cloud architecture concepts.', 'Cloud Computing', 30, 'Beginner', 20, 60, 'default_test.jpg', TRUE, 0, 0, 0),
+('Cybersecurity Basics', 'Test your knowledge of security fundamentals, encryption, authentication, and common vulnerabilities.', 'Security', 30, 'Intermediate', 20, 70, 'default_test.jpg', FALSE, 0, 0, 0),
+('Machine Learning Intro', 'Basic concepts of machine learning including supervised/unsupervised learning and neural networks.', 'Data Science', 45, 'Intermediate', 25, 65, 'default_test.jpg', TRUE, 0, 0, 0),
+('DevOps Practices', 'Test your understanding of CI/CD, Docker, Kubernetes, and infrastructure as code.', 'DevOps', 40, 'Advanced', 25, 70, 'default_test.jpg', FALSE, 0, 0, 0);
 
 -- ==========================================
 -- MIGRATIONS
@@ -170,12 +170,6 @@ INSERT INTO tests (title, description, category, duration_minutes, difficulty_le
 
 -- Migration script to add new columns and tables for test submission tracking
 -- Run this if you already have an existing database
-
--- Add new columns to user_attempts table if they don't exist
-ALTER TABLE user_attempts 
-ADD COLUMN IF NOT EXISTS correct_answers INT DEFAULT 0 AFTER answers,
-ADD COLUMN IF NOT EXISTS incorrect_answers INT DEFAULT 0 AFTER correct_answers,
-ADD COLUMN IF NOT EXISTS unanswered INT DEFAULT 0 AFTER incorrect_answers;
 
 -- Create test_sessions table if it doesn't exist
 CREATE TABLE IF NOT EXISTS test_sessions (
