@@ -267,6 +267,38 @@ INSERT INTO learning_path (title, description, category, image_url, is_premium, 
 ('Docker', 'Docker is a set of platform as a service products that use OS-level virtualization to deliver software in packages called containers.', 'DevOps', 'https://via.placeholder.com/300x200/2496ed/ffffff?text=Docker', TRUE, TRUE, 1650, 18);
 
 -- ==========================================
+-- Learning Questions & Answers Table
+-- ==========================================
+DROP TABLE IF EXISTS learning_questions_answers;
+
+CREATE TABLE learning_questions_answers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    learning_path_id INT NOT NULL,
+    question VARCHAR(500) NOT NULL,
+    answer TEXT NOT NULL,
+    difficulty ENUM('Beginner', 'Intermidiate', 'Advanced') DEFAULT 'Beginner',
+    order_num INT DEFAULT 1,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (learning_path_id) REFERENCES learning_path(id) ON DELETE CASCADE,
+    INDEX idx_learning_path (learning_path_id),
+    INDEX idx_active (is_active),
+    INDEX idx_order (order_num)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Sample interview-style Q&A for learning items
+INSERT INTO learning_questions_answers (learning_path_id, question, answer, difficulty, order_num) VALUES
+(1, 'What are closures in JavaScript and where are they useful?', 'A closure is formed when a function remembers variables from its lexical scope even after the outer function has finished executing. This is useful for data privacy, function factories, and maintaining state between calls without polluting global scope. In interviews, explain with an example like counters or module-like patterns.', 'Intermidiate', 1),
+(1, 'What is event delegation in JavaScript?', 'Event delegation is a pattern where you attach a single event listener to a parent element and handle events from child elements using bubbling. It improves performance and supports dynamically added elements. During interviews, highlight how checking event.target helps route logic efficiently.', 'Beginner', 2),
+(2, 'What is the difference between list and tuple in Python?', 'A list is mutable, which means you can add, remove, or update elements after creation. A tuple is immutable and therefore safer for fixed collections and often faster for reads. In practical interview answers, mention that tuples are also hashable when their contents are hashable, so they can be dictionary keys.', 'Beginner', 1),
+(2, 'Explain Python decorators in simple terms.', 'A decorator is a callable that wraps another function to extend or modify behavior without changing the original function body. It is commonly used for logging, authorization checks, timing, and caching. A strong answer includes both @syntax and the fact that functions are first-class objects in Python.', 'Intermidiate', 2),
+(3, 'How does React virtual DOM improve performance?', 'The virtual DOM is a lightweight representation of the real DOM. React compares the current and previous virtual DOM trees, calculates the minimal set of changes, and applies only necessary updates to the actual DOM. This batching and diffing process reduces expensive direct DOM manipulations and improves UI responsiveness.', 'Intermidiate', 1),
+(4, 'What are the main benefits of Node.js in backend applications?', 'Node.js offers a non-blocking, event-driven architecture that handles many concurrent I/O operations efficiently. It is especially strong for APIs, real-time apps, and microservices. In interviews, also mention the advantage of sharing JavaScript across frontend and backend for team productivity.', 'Beginner', 1),
+(7, 'What is normalization in MySQL and why is it important?', 'Normalization is the process of organizing relational data to reduce redundancy and improve integrity. By splitting data into related tables and using keys correctly, you avoid update anomalies and inconsistent records. A good interview response also balances normalization with practical denormalization for performance when needed.', 'Intermidiate', 1),
+(9, 'Why is Git branching considered powerful in team workflows?', 'Git branching allows isolated development of features, bug fixes, and experiments without affecting the main code line. Teams can review and merge changes safely through pull requests. In interview context, mention how branching supports CI/CD pipelines, parallel work, and easier rollback strategies.', 'Beginner', 1);
+
+-- ==========================================
 -- QUESTIONS DATA
 -- ==========================================
 
