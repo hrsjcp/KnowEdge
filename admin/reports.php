@@ -232,6 +232,9 @@ $users = $usersStmt->fetchAll();
 <div class="admin-card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span><i class="bi bi-bar-chart me-2"></i>Test Attempts (<?php echo count($attempts); ?>)</span>
+        <button id="downloadPdfBtn" class="btn btn-outline-danger btn-sm" onclick="generatePDF()">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+        </button>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -292,5 +295,112 @@ $users = $usersStmt->fetchAll();
         </div>
     </div>
 </div>
+
+<!-- Hidden PDF Content -->
+<div id="pdf-content" style="display:none;">
+    <div style="padding: 20px; font-family: Arial, sans-serif;">
+        <h1 style="text-align: center; color: #1e3a5f;">KnowEdge - Test Attempts Report</h1>
+        <p style="text-align: center; color: #666;">Generated on: <?php echo date('F j, Y g:i A'); ?></p>
+        <hr style="border: 1px solid #1e3a5f;">
+        
+        <h3 style="color: #1e3a5f;">Summary Statistics</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Total Attempts</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo number_format($stats['total_attempts']); ?></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Passed</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo number_format($stats['passed_count']); ?></td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Failed</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo number_format($stats['failed_count']); ?></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Avg Score</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo round($stats['avg_score'] ?? 0); ?>%</td>
+            </tr>
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Min Score</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo round($stats['min_score'] ?? 0); ?>%</td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><strong>Max Score</strong></td>
+                <td style="border: 1px solid #ddd; padding: 8px;"><?php echo round($stats['max_score'] ?? 0); ?>%</td>
+            </tr>
+        </table>
+        
+        <h3 style="color: #1e3a5f;">Test Attempts</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #1e3a5f; color: white;">
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">User</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Test</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Score</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Correct</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Status</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($attempts as $attempt): ?>
+                <tr>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+                        <?php echo htmlspecialchars($attempt['username']); ?><br>
+                        <small style="color: #666;"><?php echo htmlspecialchars($attempt['email']); ?></small>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+                        <?php echo htmlspecialchars(substr($attempt['test_title'], 0, 30)); ?><br>
+                        <small style="color: #666;"><?php echo htmlspecialchars($attempt['category']); ?></small>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 8px;"><?php echo round($attempt['percentage']); ?>%</td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+                        <?php $totalQuestions = $attempt['correct_answers'] + $attempt['incorrect_answers'] + $attempt['unanswered']; ?>
+                        <?php echo $attempt['correct_answers']; ?>/<?php echo $totalQuestions; ?>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+                        <?php echo $attempt['passed'] ? 'Passed' : 'Failed'; ?>
+                    </td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+                        <?php echo date('M j, Y g:i A', strtotime($attempt['completed_at'])); ?>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        
+        <p style="text-align: center; color: #999; margin-top: 30px; font-size: 12px;">
+            KnowEdge Report | Generated by Admin Panel
+        </p>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+function generatePDF() {
+    const btn = document.getElementById('downloadPdfBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Generating...';
+    btn.disabled = true;
+
+    const element = document.getElementById('pdf-content');
+    element.style.display = 'block';
+
+    const opt = {
+        margin: 0.5,
+        filename: 'KnowEdge_Report_<?php echo date('Y-m-d'); ?>.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        element.style.display = 'none';
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }).catch((err) => {
+        console.error('PDF generation failed:', err);
+        element.style.display = 'none';
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert('Failed to generate PDF. Please try again.');
+    });
+}
+</script>
 
 <?php require_once 'includes/footer.php'; ?>

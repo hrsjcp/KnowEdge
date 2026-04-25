@@ -138,6 +138,170 @@ require_once 'includes/header.php';
         border-radius: 20px;
         font-weight: 500;
     }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            font-family: var(--font-primary), Arial, sans-serif !important;
+            background: #fff !important;
+            color: #212529 !important;
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Disable global certificate print decorations for this page */
+        body::before,
+        body::after,
+        .container::before,
+        .container::after {
+            content: none !important;
+            display: none !important;
+        }
+
+        .navbar,
+        footer,
+        .breadcrumb,
+        .row.mt-5,
+        .btn {
+            display: none !important;
+        }
+
+        .bg-light.py-5 {
+            background: #fff !important;
+            padding: 0 0 0.9rem 0 !important;
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 0.85rem;
+        }
+
+        .container {
+            max-width: 100% !important;
+            width: 100% !important;
+            min-height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        h1.display-6 {
+            font-size: 1.65rem !important;
+            margin-bottom: 0.4rem !important;
+        }
+
+        h3.mt-3 {
+            font-size: 1.25rem !important;
+            margin-top: 0.6rem !important;
+        }
+
+        .py-5 {
+            padding-top: 0.95rem !important;
+            padding-bottom: 0.95rem !important;
+        }
+
+        .mb-5 {
+            margin-bottom: 1rem !important;
+        }
+
+        .mb-4 {
+            margin-bottom: 0.7rem !important;
+        }
+
+        .card-body.p-4 {
+            padding: 0.95rem !important;
+        }
+
+        .card-title {
+            margin-bottom: 0.75rem !important;
+            font-size: 1.1rem !important;
+        }
+
+        .time-badge {
+            padding: 0.3rem 0.55rem !important;
+            font-size: 0.82rem !important;
+        }
+
+        .row,
+        .d-flex {
+            display: flex !important;
+        }
+
+        .row.g-4 {
+            --bs-gutter-x: 0.75rem !important;
+            --bs-gutter-y: 0.75rem !important;
+        }
+
+        .result-circle {
+            width: 112px !important;
+            height: 112px !important;
+            margin: 0 auto !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .result-percentage {
+            font-size: 1.45rem !important;
+        }
+
+        .result-grade {
+            font-size: 1.05rem !important;
+        }
+
+        .stat-card,
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .stat-card {
+            padding: 0.65rem !important;
+        }
+
+        .stat-value {
+            font-size: 1.2rem !important;
+            line-height: 1.1 !important;
+        }
+
+        .stat-label {
+            font-size: 0.78rem !important;
+            margin-top: 0.2rem !important;
+        }
+
+        .alert {
+            margin-bottom: 0 !important;
+            padding: 0.65rem 0.8rem !important;
+            font-size: 0.9rem !important;
+        }
+
+        .badge {
+            font-size: 0.75rem !important;
+            padding: 0.25rem 0.5rem !important;
+        }
+
+        .progress,
+        .progress-bar,
+        .badge,
+        .alert {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Hard stop: keep this result in one printed page */
+        .main-content,
+        .main-content > div,
+        section.py-5,
+        .card {
+            page-break-before: avoid !important;
+            page-break-after: avoid !important;
+            break-before: avoid !important;
+            break-after: avoid !important;
+        }
+    }
 </style>
 
 <!-- Result Header -->

@@ -706,13 +706,235 @@ footer hr {
 }
 
 /* ===================================
-   Print Styles
+   Print Styles - OFFICIAL CERTIFICATE LAYOUT
    =================================== */
 @media print {
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+    
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+    
+    body {
+        background: white !important;
+        font-family: 'Times New Roman', serif !important;
+        font-size: 12pt;
+        line-height: 1.6;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: #000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    
+    /* HIDE ALL WEB UI ELEMENTS */
     .navbar,
     footer,
     .btn,
-    .pagination {
+    .pagination,
+    .breadcrumb,
+    .bg-light.py-5,
+    .d-grid.gap-3.d-md-flex,
+    .time-badge,
+    nav[aria-label="breadcrumb"],
+    section.py-5 .row.mt-5,
+    .progress {
         display: none !important;
+    }
+    
+    /* CERTIFICATE PAGE CONTAINER */
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 40px !important;
+        margin: 0 !important;
+        min-height: 297mm !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* CERTIFICATE BORDER FRAME */
+    .container::before {
+        content: "";
+        position: fixed;
+        top: 15mm;
+        left: 15mm;
+        right: 15mm;
+        bottom: 15mm;
+        border: 4px double #2c3e50 !important;
+        pointer-events: none;
+        z-index: 9999;
+    }
+    
+    .container::after {
+        content: "";
+        position: fixed;
+        top: 18mm;
+        left: 18mm;
+        right: 18mm;
+        bottom: 18mm;
+        border: 1px solid #34495e !important;
+        pointer-events: none;
+        z-index: 9998;
+    }
+    
+    /* CERTIFICATE HEADER */
+    h1.display-6 {
+        text-align: center !important;
+        width: 100% !important;
+        font-size: 28pt !important;
+        font-weight: bold !important;
+        margin-top: 30mm !important;
+        margin-bottom: 10mm !important;
+        color: #2c3e50 !important;
+        border: none !important;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #bdc3c7 !important;
+    }
+    
+    /* CERTIFICATE TITLE */
+    body::before {
+        content: "CERTIFICATE OF COMPLETION";
+        display: block !important;
+        text-align: center !important;
+        font-size: 32pt !important;
+        font-weight: bold !important;
+        color: #2980b9 !important;
+        letter-spacing: 4px;
+        margin-top: 20mm !important;
+        padding-top: 10mm;
+    }
+    
+    /* RESULT CIRCLE CENTERED */
+    .result-circle {
+        width: 120px !important;
+        height: 120px !important;
+        margin: 20px auto !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    
+    .result-percentage {
+        font-size: 2.2rem !important;
+    }
+    
+    .result-grade {
+        font-size: 1.1rem !important;
+    }
+    
+    /* RESULT MESSAGE */
+    h3.mt-3 {
+        text-align: center !important;
+        width: 100% !important;
+        display: block !important;
+        margin: 15px auto !important;
+        font-size: 18pt !important;
+        font-weight: 600 !important;
+    }
+    
+    /* STATISTICS CARDS - CERTIFICATE FORMAT */
+    .stat-card {
+        box-shadow: none !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 8px !important;
+        text-align: center !important;
+        border-bottom: 1px dotted #bdc3c7 !important;
+    }
+    
+    .stat-value {
+        font-size: 16pt !important;
+        color: #2c3e50 !important;
+        font-weight: bold !important;
+    }
+    
+    .stat-label {
+        font-size: 10pt !important;
+        color: #7f8c8d !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    /* SCORE DETAILS CARD */
+    .card.shadow-sm {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        margin-top: 15mm !important;
+    }
+    
+    .card-title {
+        text-align: center !important;
+        font-size: 16pt !important;
+        font-weight: 600 !important;
+        color: #34495e !important;
+        border-bottom: 1px solid #bdc3c7 !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 20px !important;
+    }
+    
+    .card-body {
+        padding: 0 20mm !important;
+    }
+    
+    .alert {
+        border: 2px solid #27ae60 !important;
+        background: transparent !important;
+        color: #2c3e50 !important;
+        text-align: center !important;
+        font-size: 13pt !important;
+        margin-top: 15px !important;
+        padding: 12px !important;
+        border-radius: 8px !important;
+    }
+    
+    /* DATE AND SIGNATURE AREA */
+    body::after {
+        content: "Date: _______________                                                          Authorized Signature: _______________";
+        display: block !important;
+        position: fixed;
+        bottom: 25mm;
+        left: 25mm;
+        right: 25mm;
+        font-size: 12pt !important;
+        border-top: 1px solid #bdc3c7 !important;
+        padding-top: 15px;
+    }
+    
+    /* LAYOUT ALIGNMENT */
+    .col-lg-6 {
+        width: 100% !important;
+        text-align: center !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .col-md-3.col-6 {
+        width: 25% !important;
+        float: left !important;
+    }
+    
+    .text-lg-end {
+        text-align: center !important;
+    }
+    
+    /* BADGE STYLING */
+    .badge {
+        font-size: 11pt !important;
+        padding: 5px 12px !important;
+        margin: 3px !important;
+    }
+    
+    .bg-primary { background-color: #2980b9 !important; }
+    .bg-success { background-color: #27ae60 !important; }
+    .bg-warning { background-color: #f39c12 !important; }
+    .bg-danger { background-color: #e74c3c !important; }
+    
+    h1, h2, h3, h4, h5, h6 {
+        page-break-after: avoid;
+        break-after: avoid;
+        font-family: 'Times New Roman', serif !important;
     }
 }

@@ -119,7 +119,7 @@ $totalPages = ceil($totalTechnologies / $perPage);
             <div class="row g-4">
                 <?php foreach ($learning_path as $tech): ?>
                     <div class="col-md-6 col-lg-3">
-                        <a href="<?php echo (!empty($tech['is_premium']) && !$isPremiumUser) ? 'upgrade.php' : 'learn-tech.php?id=' . $tech['id']; ?>"
+                        <a href="<?php echo (!empty($tech['is_premium']) && !$isPremiumUser) ? 'upgrade.php' : 'learning-qa.php?id=' . $tech['id']; ?>"
                            class="card learning-card h-100 shadow-sm hover-shadow text-decoration-none <?php echo !empty($tech['is_premium']) ? 'border-warning' : ''; ?>">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
