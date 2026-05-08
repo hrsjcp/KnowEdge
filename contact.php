@@ -1,10 +1,60 @@
 <?php
 $pageTitle = 'Contact';
+require_once 'includes/auth.php';
+require_once 'config/database.php';
+
+// Only logged-in users can send and view queries
+requireLogin();
+
+$currentUserId = getCurrentUserId();
+$currentUserEmail = $_SESSION['email'] ?? '';
+$currentUserFullName = $_SESSION['full_name'] ?? ($_SESSION['username'] ?? '');
+
+$successMessage = '';
+$errorMessage = '';
+
+// For "My Queries" list
+$myQueries = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $subject = trim($_POST['subject'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+
+    if ($subject === '' || $message === '') {
+        $errorMessage = 'Please fill in all required fields.';
+    } else {
+        try {
+            $pdo = getDbConnection();
+            $stmt = $pdo->prepare("INSERT INTO contact_queries (user_id, subject, message) VALUES (?, ?, ?)");
+            $stmt->execute([$currentUserId, $subject, $message]);
+
+            $successMessage = 'Your message has been sent successfully. We will contact you soon.';
+
+            // Clear form values after successful submission
+            $subject = $message = '';
+        } catch (Exception $e) {
+            $errorMessage = 'Sorry, we could not send your message right now. Please try again later.';
+        }
+    }
+}
+
+// Load "My Queries" list
+try {
+    $pdo = getDbConnection();
+    $myStmt = $pdo->prepare("SELECT id, subject, message, status, created_at FROM contact_queries WHERE user_id = ? ORDER BY created_at DESC");
+    $myStmt->execute([$currentUserId]);
+    $myQueries = $myStmt->fetchAll();
+} catch (Exception $e) {
+    $myQueries = [];
+}
+
 require_once 'includes/header.php';
 ?>
 
+<div id="top"></div>
+
 <!-- Page Header -->
-<section class="page-header bg-light py-5">
+<section class="page-header bg-light py-4">
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-2">
@@ -12,10 +62,10 @@ require_once 'includes/header.php';
                 <li class="breadcrumb-item active" aria-current="page">Contact</li>
             </ol>
         </nav>
-        <h1 class="display-5 fw-bold mb-2">
+        <h1 class="h3 fw-bold mb-0">
             <i class="bi bi-envelope-paper me-2"></i>Contact Us
         </h1>
-        <p class="lead text-muted mb-0">We’d love to hear from you. Send us your questions, feedback, or suggestions.</p>
+        <p class="text-muted mb-0">We’d love to hear from you. Send us your questions, feedback, or suggestions.</p>
     </div>
 </section>
 
@@ -29,26 +79,35 @@ require_once 'includes/header.php';
                         <h2 class="fw-bold mb-3">Send a Message</h2>
                         <p class="text-muted mb-4">Fill out the form below and our team will get back to you as soon as possible.</p>
 
-                        <form>
+                        <?php if ($successMessage): ?>
+                            <div class="alert alert-success" role="alert">
+                                <?php echo htmlspecialchars($successMessage); ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($errorMessage): ?>
+                            <div class="alert alert-danger" role="alert">
+                                <?php echo htmlspecialchars($errorMessage); ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <form method="POST" action="contact.php">
                             <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label for="contactName" class="form-label">Full Name</label>
-                                    <input type="text" class="form-control" id="contactName" placeholder="Enter your name">
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="contactEmail" class="form-label">Email Address</label>
-                                    <input type="email" class="form-control" id="contactEmail" placeholder="you@example.com">
-                                </div>
+                                <!-- <div class="col-12">
+                                    <div class="alert alert-info mb-0" role="alert">
+                                        <strong>Note:</strong> We’ll use your account details (name/email) linked to your login.
+                                    </div>
+                                </div> -->
                                 <div class="col-12">
                                     <label for="contactSubject" class="form-label">Subject</label>
-                                    <input type="text" class="form-control" id="contactSubject" placeholder="What is this about?">
+                                    <input type="text" class="form-control" id="contactSubject" name="subject" placeholder="What is this about?" value="<?php echo htmlspecialchars($subject ?? ''); ?>" required>
                                 </div>
                                 <div class="col-12">
                                     <label for="contactMessage" class="form-label">Message</label>
-                                    <textarea class="form-control" id="contactMessage" rows="6" placeholder="Write your message..."></textarea>
+                                    <textarea class="form-control" id="contactMessage" name="message" rows="6" placeholder="Write your message..." required><?php echo htmlspecialchars($message ?? ''); ?></textarea>
                                 </div>
                                 <div class="col-12">
-                                    <button type="button" class="btn btn-primary px-4">
+                                    <button type="submit" class="btn btn-primary px-4">
                                         <i class="bi bi-send me-2"></i>Send Message
                                     </button>
                                 </div>
@@ -97,6 +156,71 @@ require_once 'includes/header.php';
                             <a href="#" class="btn btn-outline-primary btn-sm"><i class="bi bi-github"></i></a>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- My Queries (Full Width) -->
+<section class="my-queries-section py-5 bg-light" id="myQueries">
+    <div class="container-fluid px-3 px-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 mb-3">
+            <div>
+                <h2 class="h4 fw-bold mb-1"><i class="bi bi-inbox me-2"></i>My Queries</h2>
+                <p class="text-muted mb-0">Track the status of your submitted queries.</p>
+            </div>
+            <a class="btn btn-outline-secondary btn-sm" href="#top">
+                <i class="bi bi-arrow-up"></i> Back to top
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-3 p-md-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($myQueries)): ?>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">You have not submitted any queries yet.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($myQueries as $q): ?>
+                                    <?php
+                                        $st = $q['status'] ?? 'new';
+                                        $badge = match ($st) {
+                                            'new' => 'primary',
+                                            'read' => 'secondary',
+                                            'replied' => 'success',
+                                            'closed' => 'dark',
+                                            default => 'light'
+                                        };
+                                    ?>
+                                    <tr>
+                                        <td><?php echo (int)$q['id']; ?></td>
+                                        <td class="fw-semibold"><?php echo htmlspecialchars($q['subject']); ?></td>
+                                        <td>
+                                            <?php
+                                                $msg = (string)$q['message'];
+                                                echo htmlspecialchars(mb_strlen($msg) > 60 ? mb_substr($msg, 0, 60) . '…' : $msg);
+                                            ?>
+                                        </td>
+                                        <td><span class="badge bg-<?php echo $badge; ?>"><?php echo htmlspecialchars($st); ?></span></td>
+                                        <td><small><?php echo date('M j, Y g:i A', strtotime($q['created_at'])); ?></small></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

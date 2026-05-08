@@ -30,7 +30,7 @@ $learningStats = $learningStatsStmt->fetch();
 ?>
 
 <!-- Page Header -->
-<section class="page-header bg-light py-5">
+<section class="page-header bg-light py-4">
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-2">
@@ -38,10 +38,10 @@ $learningStats = $learningStatsStmt->fetch();
                 <li class="breadcrumb-item active" aria-current="page">About Us</li>
             </ol>
         </nav>
-        <h1 class="display-5 fw-bold mb-2">
+        <h1 class="h3 fw-bold mb-0">
             <i class="bi bi-info-circle me-2"></i>About KnowEdge
         </h1>
-        <p class="lead text-muted mb-0">Empowering learners through guided learning and practical skill assessment</p>
+        <p class="text-muted mb-0">Empowering learners through guided learning and practical skill assessment</p>
     </div>
 </section>
 
