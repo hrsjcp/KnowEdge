@@ -19,6 +19,7 @@
                         <li class="mb-2"><a href="index.php" class="text-muted text-decoration-none"><i class="bi bi-chevron-right me-1"></i>Home</a></li>
                         <li class="mb-2"><a href="tests.php" class="text-muted text-decoration-none"><i class="bi bi-chevron-right me-1"></i>All Tests</a></li>
                         <li class="mb-2"><a href="about.php" class="text-muted text-decoration-none"><i class="bi bi-chevron-right me-1"></i>About Us</a></li>
+                        <li class="mb-2"><a href="contact.php" class="text-muted text-decoration-none"><i class="bi bi-chevron-right me-1"></i>Contact</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
