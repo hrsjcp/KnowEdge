@@ -77,6 +77,11 @@ require_once __DIR__ . '/auth.php';
                             <i class="bi bi-info-circle me-1"></i> About
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'contact.php' ? 'active' : ''; ?>" href="contact.php">
+                            <i class="bi bi-envelope me-1"></i> Contact
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Search Form -->

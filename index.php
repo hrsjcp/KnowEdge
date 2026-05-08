@@ -88,7 +88,7 @@ $learningStats = $learningStatsStmt->fetch();
             </div>
             <div class="col-lg-6 d-none d-lg-block">
                 <div class="hero-illustration text-center">
-                    <img src="https://via.placeholder.com/500x350/0d6efd/ffffff?text=KnowEdge+Platform" 
+                    <img src="assets/images/knowledge_image.jpg" 
                          alt="KnowEdge Platform" class="img-fluid rounded-3 shadow-lg">
                 </div>
             </div>
